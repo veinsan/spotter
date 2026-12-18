@@ -119,9 +119,9 @@ A finished job returns this shape (values illustrative):
 
 ### Hosting
 
-- `web/` on Vercel: https://spotter-three-tau.vercel.app (project `spotter`). Set `NEXT_PUBLIC_API_URL` to the API's HTTPS address in the Vercel project settings, then redeploy: the value is baked in at build time.
+- `web/` on Vercel: https://spotter-koica.vercel.app (project `spotter`). Set `NEXT_PUBLIC_API_URL` to the API's HTTPS address in the Vercel project settings, then redeploy: the value is baked in at build time.
 - The API in Docker. Option 1 and hybrid need a CUDA host (`api/Dockerfile.gpu`, weights mounted at `/app/models`); YOWOv3 alone can run on the CPU image. A VM host needs TLS through a domain with Caddy or through Cloudflare Tunnel, because browsers block HTTP calls from an HTTPS page.
-- `SPOTTER_CORS_ORIGINS` lists `https://spotter-three-tau.vercel.app`; `SPOTTER_ACCESS_CODE` stays in the host's environment (`.env.example` lists every variable).
+- `SPOTTER_CORS_ORIGINS` lists `https://spotter-koica.vercel.app`; `SPOTTER_ACCESS_CODE` stays in the host's environment (`.env.example` lists every variable).
 
 ## Rules From the Runs
 

@@ -37,7 +37,7 @@ Status values are Pending, In progress, Blocked, and Done. Task IDs match `docs/
 | C-03 | Analisis | Done | Checked on production with a test result (YOLO26n-pose and the random miniature teacher on `bus.jpg`): boxes and scores over the video, people table, calm-mode timeline (second 0 normal, seconds 1 to 3 flagged). |
 | C-04 | Label page | Done | Checked on production: track numbers drawn, a range saved and deleted; CSV from `web/lib/labels.ts` read back by `spotter.labels.read`, a video name with a comma included. |
 | C-05 | Sample clips and cached results | Blocked | Waits for A-11; ExamCheat clips need the CC BY-SA attribution. |
-| C-06 | Vercel deploy | Done | Production at https://spotter-three-tau.vercel.app (Vercel project `spotter`, team `riantama-putras-projects`), deployed with `vercel deploy --prod` from `web/`. `NEXT_PUBLIC_API_URL` stays unset until B-03; the pages work offline with saved results. Git auto-deploy is not connected. |
+| C-06 | Vercel deploy | Done | Production at https://spotter-koica.vercel.app, added on 2026-12-18 (the first address, `spotter-three-tau.vercel.app`, still works; Vercel project `spotter`, team `riantama-putras-projects`), deployed with `vercel deploy --prod` from `web/`. `NEXT_PUBLIC_API_URL` stays unset until B-03; the pages work offline with saved results. Git auto-deploy is not connected. |
 | D-01 | Label, kappa, and evaluation tooling | Done | `pytest`: CSV round trip, kappa, metrics, IoU join, CLI `eval` and `compare`. |
 | D-02 | Calibration tooling | Done | `pytest`: Platt scaling moves the mean score toward the label rate. |
 | D-03 | Room-test tooling | Done | `python -m ml run`, `summary`, `compare` in place. |

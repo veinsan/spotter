@@ -8,7 +8,7 @@ Read `docs/PRD.md` for scope, `docs/ARCHITECTURE.md` for the design and task IDs
 
 ## Current State
 
-The demo stack is written and tested on CPU: 26 Python tests pass, and the web app is live at https://spotter-three-tau.vercel.app. `models/` holds the real teacher and YOLO26m-pose, so option 1 runs; YOWOv3 and the handoff outputs for the parity check are still missing (Q-03 in `docs/TODO.md`). The API is not hosted, because the Azure subscription is disabled (Q-02).
+The demo stack is written and tested on CPU: 26 Python tests pass, and the web app is live at https://spotter-koica.vercel.app. `models/` holds the real teacher and YOLO26m-pose, so option 1 runs; YOWOv3 and the handoff outputs for the parity check are still missing (Q-03 in `docs/TODO.md`). The API is not hosted, because the Azure subscription is disabled (Q-02).
 
 ## Tech Stack
 
