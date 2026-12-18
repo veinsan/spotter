@@ -10,7 +10,10 @@ COPY pyproject.toml ./
 COPY spotter ./spotter
 COPY api ./api
 COPY ml ./ml
-RUN pip install --no-cache-dir ".[models,api]" "onnxruntime-gpu>=1.18"
+# onnxruntime and onnxruntime-gpu share one module, so the CPU build is swapped out
+RUN pip install --no-cache-dir ".[models,api]" \
+ && pip uninstall -y onnxruntime \
+ && pip install --no-cache-dir "onnxruntime-gpu>=1.18"
 ENV PYTHONUNBUFFERED=1 SPOTTER_DEVICE=cuda HF_HOME=/app/models/hf \
     SPOTTER_TEACHER_WEIGHTS=/app/models/teacher.safetensors SPOTTER_YOWO_ONNX=/app/models/yowo_y2.onnx
 EXPOSE 8000

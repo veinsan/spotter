@@ -7,10 +7,10 @@ Status values are Pending, In progress, Blocked, and Done. Task IDs match `docs/
 | ID | Decision | Status | Next step or verification |
 | --- | --- | --- | --- |
 | Q-01 | Final presentation date | Pending | Sets which of the remaining steps fit before the final. |
-| Q-02 | GPU host for option 1 and hybrid | Pending | Azure NC-series T4 VM if the subscription has GPU quota; otherwise a Vast.ai instance for the presentation window or the RTX 5060 Ti machine behind Cloudflare Tunnel. YOWOv3 alone can run on CPU (Azure Container Apps). |
-| Q-03 | Files from the GPU machine | Pending | Copy to `models/`: the teacher fold file used in the multi-person runs (`teacher.safetensors`), YOWOv3 y1 and y2 checkpoints, the option 1 output on the 30 held-out real videos, and the research code (synthetic scene generator, student A and YOWOv3 training). |
-| Q-04 | Questions for the organizer | Pending | (a) May the demo link stay public after the final (FAQ 10 and 101)? (b) The students were trained partly on ExamCheat-MultiV with teacher pseudo-labels, while the organizer's answer allows public datasets only to test the model: may they appear in the demo and on slides? (c) May a test set recorded by the team appear on slides? |
-| Q-05 | Repository visibility, license, and Git remote | Pending | YOLO26 is AGPL-3.0: a network service that uses it must offer its source to users. ExamCheat frames are CC BY-SA 4.0. |
+| Q-02 | GPU host for option 1 and hybrid | Blocked | Azure for Students (`18224061@mahasiswa.itb.ac.id`) carries a Microsoft deny assignment, `[UNUSUALACTIVITY] FULL DENY ASSIGNMENT ON / FOR ALL USERS ADDED`, seen on 2026-12-18: every write, even creating a resource group, fails. Later that day `az account list` shows the subscription as Disabled, the portal lists no subscription, and the Education hub offers a new sign-up. The owner opens an Azure support request, or the team uses another member's Azure account. A CPU host is not an option: option 1 with the real teacher took about 100 s per video second for 4 people on this laptop's CPU. Allowed regions there: eastasia, centralindia, japanwest, koreacentral, malaysiawest; Container Apps exists in all five, Malaysia West is closest. |
+| Q-03 | Files from the GPU machine | In progress | Teacher found on 2026-12-18 in the KOICA Kaggle output (`Downloads\results`): `hd0_s42_f0.safetensors` copied to `models/teacher.safetensors`, `yolo26m-pose.pt` to `models/`. Still missing: YOWOv3 y1 and y2 checkpoints, the option 1 output on the 30 held-out videos (needed by A-11), and the research code. |
+| Q-04 | Questions for the organizer | Done | The owner confirmed on 2026-12-18 that the organizer allows all three: a public demo link and repository, students trained partly on ExamCheat-MultiV, and a team-recorded test set on slides. |
+| Q-05 | Repository visibility, license, and Git remote | In progress | Remote `veinsan/spotter` on GitHub, public since 2026-12-18, which covers the AGPL-3.0 source requirement of YOLO26. Pending: add a LICENSE file; FAQ 10 asks the organizer's permission before publishing work (Q-04). |
 | Q-06 | Confirm the proposals | Pending | Upload limits (300 MB, 60 s), result retention (1 hour), queue size (3), tile size for small people, gray-out keeping the person's own box, hybrid pose on the 10 teacher frames, minimum kappa, sidebar width and `page-title` style. |
 
 ## Tasks
@@ -22,22 +22,22 @@ Status values are Pending, In progress, Blocked, and Done. Task IDs match `docs/
 | A-03 | Pose with tiles | Done | YOLO26n-pose on `bus.jpg` (ultralytics asset): 4 people on the full frame and 4 with 480 px tiles, after removing partial boxes at tile borders. |
 | A-04 | Tracker | Done | `pytest`: ID survival, loss after 2 updates, small-person fallback, 10-frame minimum. |
 | A-05 | Crops and gray-out | Done | `pytest`: clipping, size rules, fallbacks, own box kept, RGB order. |
-| A-06 | Teacher module | Done | `pytest` on the random miniature: logits shape, `grid_pos`, weights round trip. Real weights not loaded yet (Q-03). |
+| A-06 | Teacher module | Done | `pytest` on the random miniature: logits shape, `grid_pos`, weights round trip. Real weights: `models/teacher.safetensors` loads strictly onto the cached V-JEPA 2 revision; option 1 with YOLO26m-pose on a 3-second `bus.jpg` video gave 4 tracks with scores on CPU. |
 | A-07 | Option 1 backend | Done | `analyze` on a 2-second `bus.jpg` video with YOLO26n-pose and the miniature teacher: 4 tracks, same IDs both seconds, 2,369 ms per video second on this laptop's CPU. |
 | A-08 | YOWOv3 ONNX backend | Done | `pytest`: clip sampling, padding, decoding, NMS. No exported model yet (R-02). |
 | A-09 | Hybrid backend | Done | `pytest` with a fake YOWOv3: 200 px person to the teacher, 50 px person keeps the YOWOv3 score. |
 | A-10 | Hysteresis | Done | `pytest`: on after 2 s, off after 3 s, reset on a gap. |
-| A-11 | Teacher parity with the handoff runs | Blocked | Waits for Q-03. Then run `docs/skills/parity-check/SKILL.md`. |
+| A-11 | Teacher parity with the handoff runs | Blocked | Teacher weights are in place; waits for the option 1 output on the 30 held-out videos (Q-03). Then run `docs/skills/parity-check/SKILL.md`. |
 | B-01 | Jobs API | Done | `pytest` job flow and errors; live: `/v1/health` answers, CORS allows only the listed origin, a job without the code gets 401. |
-| B-02 | Docker images | Blocked | `api/Dockerfile` and `api/Dockerfile.gpu` written; Docker Desktop is not running on this laptop, so neither image was built. |
+| B-02 | Docker images | Done | Built locally on 2026-12-18. `spotter-api:cpu` (3.85 GB): `/v1/health` answers, 401 without the code, foreign origin refused. `spotter-api:gpu` (14.6 GB): torch 2.7.1+cu128, ONNX Runtime with the CUDA provider; not run on a GPU yet. No registry holds them yet (Q-02). |
 | B-03 | API host | Blocked | Waits for Q-02 and B-02. |
-| B-04 | CI | Blocked | `.github/workflows/ci.yml` written; runs after the remote exists (Q-05). |
+| B-04 | CI | Done | First run on the push of 2026-12-18 passed both jobs, `python` (pytest) and `web` (build), in 1 minute. |
 | C-01 | Web scaffold and tokens | Done | `npm run build` passes with Next.js 16.5.3 and TypeScript strict. |
 | C-02 | Beranda | Done | Rendered by `next start`; every table names its section of `handoff.md`. |
-| C-03 | Analisis | In progress | Builds and renders. Browser check with a real result waits for A-11. |
-| C-04 | Label page | In progress | Builds and renders. Browser check of a full labeling session pending. |
+| C-03 | Analisis | Done | Checked on production with a test result (YOLO26n-pose and the random miniature teacher on `bus.jpg`): boxes and scores over the video, people table, calm-mode timeline (second 0 normal, seconds 1 to 3 flagged). |
+| C-04 | Label page | Done | Checked on production: track numbers drawn, a range saved and deleted; CSV from `web/lib/labels.ts` read back by `spotter.labels.read`, a video name with a comma included. |
 | C-05 | Sample clips and cached results | Blocked | Waits for A-11; ExamCheat clips need the CC BY-SA attribution. |
-| C-06 | Vercel deploy | Blocked | Waits for C-03, B-03, and the remote (Q-05). |
+| C-06 | Vercel deploy | Done | Production at https://spotter-three-tau.vercel.app (Vercel project `spotter`, team `riantama-putras-projects`), deployed with `vercel deploy --prod` from `web/`. `NEXT_PUBLIC_API_URL` stays unset until B-03; the pages work offline with saved results. Git auto-deploy is not connected. |
 | D-01 | Label, kappa, and evaluation tooling | Done | `pytest`: CSV round trip, kappa, metrics, IoU join, CLI `eval` and `compare`. |
 | D-02 | Calibration tooling | Done | `pytest`: Platt scaling moves the mean score toward the label rate. |
 | D-03 | Room-test tooling | Done | `python -m ml run`, `summary`, `compare` in place. |

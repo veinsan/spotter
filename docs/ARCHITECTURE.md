@@ -20,7 +20,7 @@ Supabase is not used: the demo stores no video or history, and the access code l
 | Area | Choice |
 | --- | --- |
 | Frontend | Next.js 16.5 App Router, React 19, TypeScript 7 strict, plain CSS with the `docs/DESIGN.md` tokens, SVG and canvas drawing; hosted on Vercel |
-| API | FastAPI and Uvicorn in Docker (`api/Dockerfile` for CPU, `api/Dockerfile.gpu` for CUDA); hosted on Azure, GPU host pending (Q-02) |
+| API | FastAPI and Uvicorn in Docker (`api/Dockerfile` for CPU, `api/Dockerfile.gpu` for CUDA); planned on Azure Container Apps in Malaysia West, blocked because Microsoft disabled the subscription (Q-02) |
 | Teacher | PyTorch, transformers 5.23.0, `facebook/vjepa2-vitl-fpc16-256-ssv2` at revision `4aa02df83918538fc21cfaf576382fa20e489a80` |
 | Pose | ultralytics 8.4.215, YOLO26m-pose |
 | Student | YOWOv3-M exported to ONNX, run with ONNX Runtime |
@@ -57,7 +57,7 @@ From `handoff.md` section 1 and the KOICA notebook (sections 4.4, 9, and 13):
 - Minimum side 64 px, squares shifted to stay inside the frame. Without keypoints, the hands crop centers at 70% of the body height and the head crop at 25%.
 - Pixels normalized with the ImageNet mean and standard deviation; crops smaller than 256 px map their token positions into the 16 x 16 grid.
 - Score: `sigmoid(logsumexp(cheat logits) - logsumexp(normal logits))`; threshold 0.32, chosen on validation data.
-- Weights: the fold model trained without fold 0, whose six participants are the test set. Pending (Q-03): confirm the file; the KOICA fold-0 model (`hd0_s42_f0.safetensors`) reached AUC 0.9553 on fold 0, in line with the 0.954 of `handoff.md` section 4.1.
+- Weights: the fold model trained without fold 0, whose six participants are the test set: `hd0_s42_f0.safetensors` from the KOICA Kaggle run `output_exp13_final` (195 float16 tensors, `top.*` and `cls.*`), kept as `models/teacher.safetensors`. It reached AUC 0.9553 on fold 0, in line with the 0.954 of `handoff.md` section 4.1. A-11 still has to confirm it matches the handoff runs.
 
 ### YOWOv3 Export Contract
 
@@ -119,9 +119,9 @@ A finished job returns this shape (values illustrative):
 
 ### Hosting
 
-- `web/` on Vercel with `NEXT_PUBLIC_API_URL` set to the API's HTTPS address.
+- `web/` on Vercel: https://spotter-three-tau.vercel.app (project `spotter`). Set `NEXT_PUBLIC_API_URL` to the API's HTTPS address in the Vercel project settings, then redeploy: the value is baked in at build time.
 - The API in Docker. Option 1 and hybrid need a CUDA host (`api/Dockerfile.gpu`, weights mounted at `/app/models`); YOWOv3 alone can run on the CPU image. A VM host needs TLS through a domain with Caddy or through Cloudflare Tunnel, because browsers block HTTP calls from an HTTPS page.
-- `SPOTTER_CORS_ORIGINS` lists the Vercel domain; `SPOTTER_ACCESS_CODE` stays in the host's environment (`.env.example` lists every variable).
+- `SPOTTER_CORS_ORIGINS` lists `https://spotter-three-tau.vercel.app`; `SPOTTER_ACCESS_CODE` stays in the host's environment (`.env.example` lists every variable).
 
 ## Rules From the Runs
 

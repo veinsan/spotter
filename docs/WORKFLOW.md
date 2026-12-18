@@ -41,7 +41,7 @@ From `handoff.md` section 5:
 
 ## Hand Off Git Commands
 
-After code changes, summarize the work and give the commands for the user to run: `git add --` with the changed paths, `git diff --cached`, `git commit -m` with a message that says what changed and why, and `git push origin main` once a remote exists (Q-05). The user stages, commits, and pushes.
+After code changes, summarize the work and give the commands for the user to run: `git add --` with the changed paths, `git diff --cached`, `git commit -m` with a message that says what changed and why, and `git push origin main`. The user stages, commits, and pushes.
 
 ## Keep Documents Current
 

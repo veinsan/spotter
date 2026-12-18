@@ -8,7 +8,7 @@ Read `docs/PRD.md` for scope, `docs/ARCHITECTURE.md` for the design and task IDs
 
 ## Current State
 
-The demo stack is written and tested on CPU: 26 Python tests pass, and the web app builds. No real weights are in `models/` yet, so no backend runs with the real teacher or YOWOv3 (Q-03 in `docs/TODO.md`).
+The demo stack is written and tested on CPU: 26 Python tests pass, and the web app is live at https://spotter-three-tau.vercel.app. `models/` holds the real teacher and YOLO26m-pose, so option 1 runs; YOWOv3 and the handoff outputs for the parity check are still missing (Q-03 in `docs/TODO.md`). The API is not hosted, because the Azure subscription is disabled (Q-02).
 
 ## Tech Stack
 
@@ -111,4 +111,4 @@ Provide the commands in this order, with values that match the task:
 1. `git add --` with the paths changed in the task, for example `git add -- spotter/tracker.py tests/test_core.py`.
 2. `git diff --cached` to review the staged changes.
 3. `git commit -m` with a message that says what changed and why, for example `git commit -m "Match small people by center distance so tracks survive low IoU"`.
-4. `git push origin main` once a remote exists. The repository has no remote yet (Q-05), so say that the user sets the remote first.
+4. `git push origin main` (remote `https://github.com/veinsan/spotter.git`).
