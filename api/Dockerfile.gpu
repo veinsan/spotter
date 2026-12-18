@@ -1,0 +1,17 @@
+# GPU image for option1 and hybrid (teacher + pose on CUDA). Build from the repository root:
+#   docker build -f api/Dockerfile.gpu -t spotter-api-gpu .
+# Run with the weights folder mounted: docker run --gpus all -p 8000:8000 -v $PWD/models:/app/models \
+#   -e SPOTTER_ACCESS_CODE=... -e SPOTTER_CORS_ORIGINS=https://your-app.vercel.app spotter-api-gpu
+FROM pytorch/pytorch:2.7.1-cuda12.8-cudnn9-runtime
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg libgl1 libglib2.0-0 \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY pyproject.toml ./
+COPY spotter ./spotter
+COPY api ./api
+COPY ml ./ml
+RUN pip install --no-cache-dir ".[models,api]" "onnxruntime-gpu>=1.18"
+ENV PYTHONUNBUFFERED=1 SPOTTER_DEVICE=cuda HF_HOME=/app/models/hf \
+    SPOTTER_TEACHER_WEIGHTS=/app/models/teacher.safetensors SPOTTER_YOWO_ONNX=/app/models/yowo_y2.onnx
+EXPOSE 8000
+CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]

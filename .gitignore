@@ -1,0 +1,23 @@
+# weights, datasets, run outputs
+models/
+data/
+runs/
+*.safetensors
+*.onnx
+*.pt
+
+# secrets
+.env*
+!.env.example
+
+# python
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+
+# web
+web/node_modules/
+web/.next/
+web/next-env.d.ts
+web/.env*.local

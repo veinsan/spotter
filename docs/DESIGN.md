@@ -1,14 +1,13 @@
 ---
 version: alpha
-name: SPOTTER Demo
-description: Exam proctor assistant demo in the style of Team KOICA's final deck. Navy and amber on a light blue-gray page, with red reserved for flagged seconds.
+name: SPOTTER Classroom Demo
+description: Exam proctor assistant demo in the style of Team KOICA's final deck. Navy and amber on a light blue-gray page, with red reserved for flagged people and seconds.
 colors:
   primary: "#293782"
   primary-hover: "#1E2A55"
   accent: "#FCA80A"
   flag: "#E4572E"
   below-threshold: "#9DB4E8"
-  out-of-scope: "#C9CFDE"
   background: "#F4F6FB"
   surface: "#FFFFFF"
   border: "#E3E7F2"
@@ -20,10 +19,6 @@ colors:
   review-bg: "#FFF1D6"
   review-text: "#9A6300"
   on-primary: "#FFFFFF"
-  overlay: "#0000008C"
-  roi-body: "#2F9E6E"
-  roi-hands: "#C2389C"
-  roi-head: "#F2B705"
 typography:
   page-title:
     fontFamily: Poppins
@@ -127,126 +122,96 @@ components:
     typography: "{typography.micro}"
     rounded: "{rounded.tag}"
     padding: 3px 8px
-  flag-tag:
-    backgroundColor: "{colors.flag}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.label}"
-    rounded: "{rounded.tag}"
-    padding: 4px 10px
-  video-badge:
-    backgroundColor: "{colors.overlay}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.caption}"
-    rounded: "{rounded.tag}"
-    padding: 4px 10px
+  person-box-normal:
+    strokeColor: "{colors.below-threshold}"
+    strokeWidth: 2px
+  person-box-flag:
+    strokeColor: "{colors.flag}"
+    strokeWidth: 2px
+  person-box-label:
+    strokeColor: "{colors.primary}"
+    strokeWidth: 2px
+  person-box-selected:
+    strokeWidth: 4px
   timeline-bar-flag:
     backgroundColor: "{colors.flag}"
     rounded: "{rounded.bar}"
   timeline-bar-below:
     backgroundColor: "{colors.below-threshold}"
     rounded: "{rounded.bar}"
-  timeline-bar-out-of-scope:
-    backgroundColor: "{colors.out-of-scope}"
-    rounded: "{rounded.bar}"
   threshold-line:
     strokeColor: "{colors.primary}"
     strokeWidth: 2px
     strokeDasharray: 6 5
-  alert-row:
-    borderColor: "{colors.divider}"
-    padding: 8px 0
-  roi-box-body:
-    strokeColor: "{colors.roi-body}"
-    strokeWidth: 3px
-  roi-box-hands:
-    strokeColor: "{colors.roi-hands}"
-    strokeWidth: 3px
-  roi-box-head:
-    strokeColor: "{colors.roi-head}"
-    strokeWidth: 3px
 ---
 
 ## Overview
 
-The demo is the working version of the SPOTTER dashboard mockup on the deck's MLOps slide (`ppt/build/make_dash.py` in dataslayer), so judges recognize it from the presentation. Navy carries navigation and primary actions, amber marks the brand, red marks only seconds at or above the threshold, and every surface is light with 1 px borders.
+The demo is the working version of the SPOTTER dashboard mockup on the deck's MLOps slide (`ppt/build/make_dash.py` in dataslayer), now for a whole classroom: one box per person over the video, a list of people, and one person's timeline. Navy carries navigation and primary actions, amber marks the brand and headline numbers, red marks only people and seconds at or above the threshold, and every surface is light with 1 px borders.
 
-The mockup supplies every value except these proposals, which await the owners' confirmation (Q-06): `primary-hover`, `out-of-scope`, the three ROI colors, the `page-title` style, and the 200 px sidebar width.
+The mockup supplies every value except these proposals, awaiting the owners' confirmation (Q-06): `primary-hover`, the `page-title` style, and the 200 px sidebar width.
 
 ## Colors
 
-- `{colors.primary}` for the "SPOT" half of the logo, the active nav item, primary buttons, links, the progress bar, and the threshold line.
+- `{colors.primary}` for the "SPOT" half of the logo, the active nav item, primary buttons, links, the progress bar, the threshold line, and person boxes on the Label page.
 - `{colors.primary-hover}` for the primary button's hover background.
-- `{colors.accent}` for the "TER" half of the logo and for key numbers on Beranda. It never marks a status.
-- `{colors.flag}` for timeline bars at or above the threshold, the flag tag on the video, and flagged counts.
-- `{colors.below-threshold}` for timeline bars under the threshold.
-- `{colors.out-of-scope}` for timeline bars of seconds the scope guard rejected.
-- `{colors.background}` for the page, `{colors.surface}` for cards and the sidebar, `{colors.border}` for card and chip borders, and `{colors.divider}` between rows in a list.
-- `{colors.text}` for main text, `{colors.text-secondary}` for nav items, `{colors.text-muted}` for captions and helper text, and `{colors.axis}` for timeline tick labels.
+- `{colors.accent}` for the "TER" half of the logo and the headline numbers on Beranda. It never marks a status.
+- `{colors.flag}` for flagged person boxes, timeline bars at or above the threshold, flagged counts, and flagged scores in the people table.
+- `{colors.below-threshold}` for person boxes and timeline bars under the threshold.
+- `{colors.background}` for the page, `{colors.surface}` for cards and the sidebar, `{colors.border}` for card and input borders, and `{colors.divider}` between table rows and behind the selected row.
+- `{colors.text}` for main text, `{colors.text-secondary}` for nav items, `{colors.text-muted}` for captions, sources, and helper text, and `{colors.axis}` for timeline tick labels.
 - `{colors.review-bg}` and `{colors.review-text}` for the "Perlu dicek" badge.
-- `{colors.overlay}` behind text placed on the video.
-- `{colors.roi-body}`, `{colors.roi-hands}`, and `{colors.roi-head}` for the ROI boxes and the matching occlusion bars. They follow the green, magenta, and yellow boxes of the KOICA notebook's preprocessing figures.
 
 ## Typography
 
-Use Poppins everywhere, loaded with `next/font/google`. Apply `page-title` to the page heading, `heading` to card titles, `logo` to the sidebar logo, `kpi` to numbers in KPI cards, `body` to running text and nav items, `label` to buttons and tags, `caption` to helper text, chips, and tick labels, and `micro` to badges. Show P(cheat) with two decimals and a decimal point.
+Use Poppins everywhere, loaded with `next/font/google`. Apply `page-title` to the page heading, `heading` to card titles, `logo` to the sidebar logo, `kpi` to numbers in KPI cards, `body` to running text, tables, and nav items, `label` to buttons and form labels, `caption` to helper text, chips, sources, and tick labels, and `micro` to badges. Show P(cheat) with two decimals and a decimal point.
 
 ## Layout
 
-From 1024 px wide, a fixed left sidebar (200 px) holds the logo, the subtitle "Asisten pengawas ujian", and two nav items: Beranda and Analisis. The main area has `{spacing.xl}` padding and `{spacing.lg}` gaps between cards. Analisis uses two columns: the video and the timeline on the left, the KPIs, the segment list, and the explanation on the right.
+From 1024 px wide, a fixed left sidebar (200 px) holds the logo, the subtitle "Asisten pengawas ujian", and three nav items: Beranda, Analisis, and Label. The main area has `{spacing.xl}` padding and `{spacing.lg}` gaps between cards. Analisis and Label use two columns: the video (and the timeline) on the left, the KPIs, the people table, or the label form on the right.
 
 ```text
-+----------+--------------------------------------------------------------+
-| SPOTTER  | Analisis                                                      |
-| Asisten  | Prediksi setiap 1 detik. Keputusan akhir di tangan pengawas.  |
-| pengawas | [Contoh 1] [Contoh 2] [Unggah video]  Model: SPOTTER          |
-|          +---------------------------------+----------------------------+
-| Beranda  | +-----------------------------+ | Detik   Ditandai  Di luar  |
-| Analisis | | video, ROI boxes when       | |  15        9         1     |
-|          | | paused, flag tag on top     | +----------------------------+
-|          | +-----------------------------+ | Peringatan                 |
-|          | P(cheat) per detik              | Detik 6 sampai 14          |
-|          | bars per second, dashed line    | Using Smartwatch           |
-|          | at threshold 0.39               | [Perlu dicek]              |
-|          | 0  1  2  3  ...  14             +----------------------------+
-|          |                                 | Kenapa ditandai? Detik 7   |
-|          |                                 | Tangan  -0.42              |
-|          |                                 | Badan   -0.09              |
-|          |                                 | Kepala  -0.05              |
-+----------+---------------------------------+----------------------------+
++----------+-----------------------------------------------------------------+
+| SPOTTER  | Analisis                                                         |
+| Asisten  | Kode akses [****]  Model [Hibrida v]  Video [pilih]  [Analisis]  |
+| pengawas +------------------------------------+----------------------------+
+|          | +--------------------------------+ | Orang  Ditandai  Detik ms  |
+| Beranda  | | video with a box per person:   | |  15       2       15  140  |
+| Analisis | | #3 0.81 red, #7 0.12 blue      | +----------------------------+
+| Label    | +--------------------------------+ | [Hibrida] [thr 0.32]       |
+|          | P(cheat) per detik, orang #3       | [x] Tampilan tenang        |
+|          | bars per second, dashed 0.32 line  | Orang di video             |
+|          | 0  1  2  3  ...  14                | #3 [Perlu dicek] 0.81 ...  |
+|          |                                    | #7 0.12 ...                |
++----------+------------------------------------+----------------------------+
 ```
 
-Below 1024 px, the sidebar becomes a top bar with the logo and the two links, the columns stack in the order video, timeline, KPIs, segments, explanation, and the page padding drops to `{spacing.lg}`. Inside cards, use `{spacing.md}` between elements.
+Below 1024 px, the sidebar becomes a top bar with the logo and the links, the columns stack, and the page padding drops to `{spacing.lg}`.
 
 ## Elevation & Depth
 
-Keep every surface flat and separate surfaces with 1 px `{colors.border}` lines. The mockup uses no shadows. The access-code dialog is the only layer above the page and may use one soft shadow.
+Keep every surface flat and separate surfaces with 1 px `{colors.border}` lines. The mockup uses no shadows.
 
 ## Shapes
 
-Use `{rounded.bar}` for timeline bars, `{rounded.tag}` for tags and badges, `{rounded.control}` for buttons and chips, `{rounded.nav}` for nav items, `{rounded.panel}` for KPI cards and the video frame, and `{rounded.card}` for cards.
+Use `{rounded.bar}` for timeline bars, `{rounded.tag}` for badges, `{rounded.control}` for buttons, inputs, and chips, `{rounded.nav}` for nav items, `{rounded.panel}` for KPI cards and the video frame, and `{rounded.card}` for cards.
 
 ## Components
 
-- `button-primary` appears once per view: "Coba Analisis" on Beranda, and "Analisis" to start a job on Analisis. `button-primary-hover` darkens it and keeps the text color.
-- `button-secondary` covers the sample clip buttons and "Unggah video".
+- `button-primary` appears once per form: "Coba Analisis" on Beranda, "Analisis" to start a job, "Tambah" and "Unduh CSV" on Label. `button-secondary` covers samples, downloads, and range shortcuts.
 - `nav-item` and `nav-item-active` build the sidebar; the current page uses `nav-item-active`.
-- `card` holds the timeline, the segment list, the explanation, and the model card sections.
-- `kpi-card` shows the seconds analyzed, flagged seconds in `{colors.flag}`, out-of-scope seconds, and processing time.
-- `chip` shows the model name, the threshold, and the input duration.
-- The timeline is an SVG card: one bar per second with height equal to P(cheat), colored by `timeline-bar-flag`, `timeline-bar-below`, or `timeline-bar-out-of-scope`, the `threshold-line` labeled "threshold 0.39", and one tick per second (one per 5 seconds above 30 seconds). Clicking a bar moves the player to that second and selects it.
-- `alert-row` lists each flagged segment with its behavior and a `review-badge` reading "Perlu dicek".
-- `flag-tag` sits on the paused video for a flagged second, for example "Using Smartwatch, P(cheat) 0.93". `video-badge` shows the second being displayed.
-- The explanation card draws the ROIs with `roi-box-body`, `roi-box-hands`, and `roi-box-head` over the paused frame and lists the occlusion drop per crop as bars in the same colors.
-- The progress bar reads "Memproses detik 7 dari 15".
-- The empty state reads "Belum ada hasil analisis. Pilih contoh atau unggah video 1 sampai 60 detik."
+- Person boxes are drawn on a canvas over the video, one per person scored in the current second, with a filled tag `#id score`: `person-box-flag` or `person-box-normal` on Analisis (by the raw flag, or by the calm status when "Tampilan tenang" is on), `person-box-label` on Label, `person-box-selected` for the selected person.
+- `kpi-card` shows people tracked, people flagged (in `{colors.flag}`), seconds, and milliseconds per video second.
+- `chip` shows the backend, the threshold, and the calm display switch.
+- The people table lists each person by maximum score with the current second's score and behavior; flagged people carry a `review-badge` reading "Perlu dicek".
+- The timeline is an SVG: one bar per second with height equal to P(cheat), `timeline-bar-flag` or `timeline-bar-below`, the `threshold-line` labeled with its value, and one tick per second (one per 5 seconds above 30 seconds). Clicking a second moves the video there.
+- The empty state reads "Belum ada hasil analisis. Unggah video kelas 1 sampai 60 detik atau buka hasil tersimpan."
 
 ## Do's and Don'ts
 
-- **Do** use token references such as `{colors.flag}` so each value has one source.
-- **Do** show P(cheat) and the threshold wherever a label appears.
-- **Do** write "Ditandai" and "Perlu dicek". **Don't** write "Curang" or "Pelaku" about a person.
-- **Do** show out-of-scope seconds in gray with the reason in words.
-- **Do** caption the occlusion bars: "Turunnya P(cheat) saat area ditutup. Ini menunjukkan area yang dipakai model, bukan bukti kecurangan."
+- **Do** declare every token in `web/app/globals.css` as a CSS variable with the same name, and change `docs/DESIGN.md` first.
+- **Do** show P(cheat) and the threshold wherever a flag appears.
+- **Do** write "Ditandai" and "Perlu dicek". **Don't** write "Curang" or "Pelaku" about a person on Analisis.
 - **Don't** use `{colors.flag}` for buttons, headings, or decoration.
 - **Don't** use colors outside the palette. Add a token here first when the app needs another color.
 - **Don't** use emoji, gradients, or card shadows.

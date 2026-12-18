@@ -1,0 +1,81 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { at, fmt, type Result } from "@/lib/api";
+
+type Props = {
+  src: string;
+  result: Result | null;
+  mode: "raw" | "calm" | "ids";
+  selected: number | null;
+  onSecond?: (t: number) => void;
+  videoRef?: React.RefObject<HTMLVideoElement | null>;
+};
+
+const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+/** Video with one box per tracked person at the current second, colored by status. */
+export default function VideoOverlay({ src, result, mode, selected, onSecond, videoRef }: Props) {
+  const ownRef = useRef<HTMLVideoElement | null>(null);
+  const video = videoRef ?? ownRef;
+  const canvas = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const v = video.current;
+    const c = canvas.current;
+    if (!v || !c) return;
+    const colors = { flag: css("--color-flag"), normal: css("--color-below-threshold"), ids: css("--color-primary"), text: "#FFFFFF" };
+    let raf = 0;
+    let last = -1;
+    const draw = () => {
+      const w = v.clientWidth;
+      const h = v.clientHeight;
+      const dpr = window.devicePixelRatio || 1;
+      if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
+        c.width = Math.round(w * dpr);
+        c.height = Math.round(h * dpr);
+      }
+      const g = c.getContext("2d");
+      if (!g) return;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, h);
+      const t = Math.floor(v.currentTime);
+      if (t !== last) {
+        last = t;
+        onSecond?.(t);
+      }
+      if (!result) return;
+      const s = w / result.video.width;
+      g.font = "600 12px Poppins, sans-serif";
+      for (const tr of result.tracks) {
+        const e = at(tr, t);
+        if (!e) continue;
+        const on = mode === "calm" ? e.calm : e.flag;
+        const col = mode === "ids" ? colors.ids : on ? colors.flag : colors.normal;
+        const [x1, y1, x2, y2] = e.box.map((z) => z * s);
+        g.strokeStyle = col;
+        g.lineWidth = tr.id === selected ? 4 : 2;
+        g.strokeRect(x1, y1, x2 - x1, y2 - y1);
+        const label = mode === "ids" ? `#${tr.id}` : `#${tr.id} ${fmt(e.p)}`;
+        const tw = g.measureText(label).width + 8;
+        g.fillStyle = col;
+        g.fillRect(x1, Math.max(0, y1 - 18), tw, 18);
+        g.fillStyle = colors.text;
+        g.fillText(label, x1 + 4, Math.max(13, y1 - 5));
+      }
+    };
+    const loop = () => {
+      draw();
+      raf = requestAnimationFrame(loop);
+    };
+    loop();
+    return () => cancelAnimationFrame(raf);
+  }, [video, result, mode, selected, onSecond]);
+
+  return (
+    <div className="video-wrap">
+      <video ref={video} src={src} controls playsInline preload="metadata" />
+      <canvas ref={canvas} />
+    </div>
+  );
+}

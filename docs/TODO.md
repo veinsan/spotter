@@ -1,47 +1,50 @@
 # Project Tasks
 
-Status values are Pending, In progress, Blocked, and Done. Task IDs match `docs/ARCHITECTURE.md`. Q IDs are decisions only the owners can make.
+Status values are Pending, In progress, Blocked, and Done. Task IDs match `docs/ARCHITECTURE.md`. Q IDs are decisions or files only the owners can provide.
 
 ## Owner Decisions
 
 | ID | Decision | Status | Next step or verification |
 | --- | --- | --- | --- |
-| Q-01 | Final presentation date | Pending | The owners state the date. It sets the cut line in `docs/ARCHITECTURE.md`. |
-| Q-02 | Hosts for the teacher API (GPU) and the SPOTTER-Lite API (CPU) | Pending | Check the Azure subscription type and its NC-series T4 quota in one region. Without quota, choose a Vast.ai instance for the presentation window or a team GPU machine behind Cloudflare Tunnel. |
-| Q-03 | Location of the KOICA run output | Pending | Give the Kaggle notebook slug for `kaggle kernels output`, or a local folder holding `models/` and `test_probs.csv` from that run. |
-| Q-04 | Questions for the organizer | Pending | Ask whether the demo link may stay public after the final (FAQ 10 and 101), and whether a test set recorded by the team may appear on slides. |
-| Q-05 | Repository visibility, license, and Git remote | Pending | YOLO26 is AGPL-3.0, so a network service that uses it must offer its source to users. A public GitHub repository covers this. |
-| Q-06 | Confirm the proposals | Pending | Parity tolerance, scope-guard thresholds, upload limits, result retention, queue size, student model, loss, and gate, the OEP label rule, Python 3.11, npm, and the proposal tokens in `docs/DESIGN.md`. |
+| Q-01 | Final presentation date | Pending | Sets which of the remaining steps fit before the final. |
+| Q-02 | GPU host for option 1 and hybrid | Pending | Azure NC-series T4 VM if the subscription has GPU quota; otherwise a Vast.ai instance for the presentation window or the RTX 5060 Ti machine behind Cloudflare Tunnel. YOWOv3 alone can run on CPU (Azure Container Apps). |
+| Q-03 | Files from the GPU machine | Pending | Copy to `models/`: the teacher fold file used in the multi-person runs (`teacher.safetensors`), YOWOv3 y1 and y2 checkpoints, the option 1 output on the 30 held-out real videos, and the research code (synthetic scene generator, student A and YOWOv3 training). |
+| Q-04 | Questions for the organizer | Pending | (a) May the demo link stay public after the final (FAQ 10 and 101)? (b) The students were trained partly on ExamCheat-MultiV with teacher pseudo-labels, while the organizer's answer allows public datasets only to test the model: may they appear in the demo and on slides? (c) May a test set recorded by the team appear on slides? |
+| Q-05 | Repository visibility, license, and Git remote | Pending | YOLO26 is AGPL-3.0: a network service that uses it must offer its source to users. ExamCheat frames are CC BY-SA 4.0. |
+| Q-06 | Confirm the proposals | Pending | Upload limits (300 MB, 60 s), result retention (1 hour), queue size (3), tile size for small people, gray-out keeping the person's own box, hybrid pose on the 10 teacher frames, minimum kappa, sidebar width and `page-title` style. |
 
 ## Tasks
 
 | ID | Task | Status | Next step or verification |
 | --- | --- | --- | --- |
-| A-01 | Repository guards | Pending | Add `.gitignore` for `models/`, `data/`, `.env*`, and caches, plus `pyproject.toml` for `spotter`. |
-| A-02 | Retrieve the KOICA run output | Blocked | Waits for Q-03. Then download the files and record their SHA256 values in `docs/ARCHITECTURE.md`. |
-| A-03 | Port preprocessing and the teacher to `spotter/` | Pending | Starts after A-01 and A-02. Read the notebook sections named in the Teacher Pipeline table. |
-| A-04 | Parity check | Pending | Run `docs/skills/parity-check/SKILL.md` after A-03 and record the numbers here. |
-| A-05 | Video normalization | Pending | Starts after A-03. |
-| A-06 | Scope guard | Pending | Starts after A-03. Calibration needs a Kaggle or Vast session with the training data. |
-| A-07 | Occlusion explanation | Pending | Starts after A-03. Verification needs a Kaggle session. |
-| B-01 | Jobs API | Pending | Starts after A-05, A-06, and A-07. |
-| B-02 | Docker images | Pending | Starts after B-01. |
-| B-03 | Teacher host | Blocked | Waits for Q-02 and B-02. |
-| B-04 | CI | Blocked | Waits for Q-05 (remote), B-01, and C-01. |
-| C-01 | Scaffold `web/` | Pending | Can start now. Needs only `docs/DESIGN.md`. |
-| C-02 | Beranda page | Pending | Starts after C-01. Metrics come from the KOICA run output with their sources. |
-| C-03 | Analisis page | Pending | Starts after C-01 and builds against the schema example in `docs/ARCHITECTURE.md` until B-01 exists. |
-| C-04 | Explanation panel | Pending | Starts after C-03 and A-07. |
-| C-05 | Sample clips and cached results | Pending | The team records two or three clips, with consent from everyone filmed. Caching needs B-01. |
-| C-06 | Deploy `web/` to Vercel | Pending | Starts after C-03 and B-03. |
-| D-01 | Verify external dataset terms and get the data | Pending | Can start now: read the OEP page terms and request NTU RGB+D access. |
-| D-02 | External evaluation runner | Pending | Starts after A-04, A-06, and D-01. |
-| D-03 | Slide with external results | Pending | Starts after D-02. |
-| E-01 | Teacher labels | Pending | Starts after A-04. Runs on Kaggle or Vast. |
-| E-02 | Student pose cache | Pending | Starts after A-03. Runs on Kaggle or Vast. |
-| E-03 | Student model and training loop | Pending | Starts after E-01 and E-02. |
-| E-04 | Fold-0 pilot and gate | Pending | Waits for Q-06 to fix the gate, which is written here before the run. |
-| E-05 | Five-fold student | Pending | Runs only if E-04 passes. |
-| E-06 | Final student, ONNX export, CPU benchmark | Pending | Starts after E-05. |
-| E-07 | Serve SPOTTER-Lite | Pending | Starts after E-06 and B-02. |
-| E-08 | Webcam mode (stretch) | Pending | Starts after E-07 and C-03. |
+| A-01 | Repository guards | Done | `.gitignore`, `pyproject.toml`, `.env.example`, `.dockerignore` written. |
+| A-02 | Video sampling | Done | `pytest`: nearest-frame mapping at 25, 30, and 60 fps. |
+| A-03 | Pose with tiles | Done | YOLO26n-pose on `bus.jpg` (ultralytics asset): 4 people on the full frame and 4 with 480 px tiles, after removing partial boxes at tile borders. |
+| A-04 | Tracker | Done | `pytest`: ID survival, loss after 2 updates, small-person fallback, 10-frame minimum. |
+| A-05 | Crops and gray-out | Done | `pytest`: clipping, size rules, fallbacks, own box kept, RGB order. |
+| A-06 | Teacher module | Done | `pytest` on the random miniature: logits shape, `grid_pos`, weights round trip. Real weights not loaded yet (Q-03). |
+| A-07 | Option 1 backend | Done | `analyze` on a 2-second `bus.jpg` video with YOLO26n-pose and the miniature teacher: 4 tracks, same IDs both seconds, 2,369 ms per video second on this laptop's CPU. |
+| A-08 | YOWOv3 ONNX backend | Done | `pytest`: clip sampling, padding, decoding, NMS. No exported model yet (R-02). |
+| A-09 | Hybrid backend | Done | `pytest` with a fake YOWOv3: 200 px person to the teacher, 50 px person keeps the YOWOv3 score. |
+| A-10 | Hysteresis | Done | `pytest`: on after 2 s, off after 3 s, reset on a gap. |
+| A-11 | Teacher parity with the handoff runs | Blocked | Waits for Q-03. Then run `docs/skills/parity-check/SKILL.md`. |
+| B-01 | Jobs API | Done | `pytest` job flow and errors; live: `/v1/health` answers, CORS allows only the listed origin, a job without the code gets 401. |
+| B-02 | Docker images | Blocked | `api/Dockerfile` and `api/Dockerfile.gpu` written; Docker Desktop is not running on this laptop, so neither image was built. |
+| B-03 | API host | Blocked | Waits for Q-02 and B-02. |
+| B-04 | CI | Blocked | `.github/workflows/ci.yml` written; runs after the remote exists (Q-05). |
+| C-01 | Web scaffold and tokens | Done | `npm run build` passes with Next.js 16.5.3 and TypeScript strict. |
+| C-02 | Beranda | Done | Rendered by `next start`; every table names its section of `handoff.md`. |
+| C-03 | Analisis | In progress | Builds and renders. Browser check with a real result waits for A-11. |
+| C-04 | Label page | In progress | Builds and renders. Browser check of a full labeling session pending. |
+| C-05 | Sample clips and cached results | Blocked | Waits for A-11; ExamCheat clips need the CC BY-SA attribution. |
+| C-06 | Vercel deploy | Blocked | Waits for C-03, B-03, and the remote (Q-05). |
+| D-01 | Label, kappa, and evaluation tooling | Done | `pytest`: CSV round trip, kappa, metrics, IoU join, CLI `eval` and `compare`. |
+| D-02 | Calibration tooling | Done | `pytest`: Platt scaling moves the mean score toward the label rate. |
+| D-03 | Room-test tooling | Done | `python -m ml run`, `summary`, `compare` in place. |
+| D-04 | Label V2 and V5 videos | Pending | Needs option 1 tracks for those videos (A-11), then the team labels on `/label`. |
+| D-05 | Double labeling and kappa | Pending | Two labelers on the same 20%, then `python -m ml kappa`. |
+| D-06 | Evaluate backends on labels and calibrate | Blocked | Waits for D-04 and R-02. |
+| D-07 | Room test on ExamCheat V3 and V4 | Blocked | Waits for A-11, R-02, and a GPU. |
+| R-01 | Research code into `ml/research/` | Blocked | Waits for Q-03. |
+| R-02 | Export YOWOv3 y2 to the ONNX contract | Blocked | Waits for R-01. |
+| R-03 | RoIAlign head on YOWOv3 features (idea 2A) | Blocked | Waits for R-01. |

@@ -1,0 +1,9 @@
+.git
+web
+models
+data
+runs
+tests
+docs
+**/__pycache__
+.env*

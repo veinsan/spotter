@@ -1,31 +1,31 @@
 ---
 name: parity-check
-description: Use after any change to preprocessing or model code in spotter/, after pinning a new library version, and before a teacher deploy, to prove the teacher in spotter/ still matches the KOICA notebook run.
+description: Use when real teacher weights arrive, after any change to the teacher path in spotter/ (frame sampling, pose, tracking, crops, gray-out, normalization, score), and before a teacher deploy, to prove option 1 here matches the option 1 run of handoff.md.
 ---
 
 # Parity Check
 
-A mismatch in frame format, pose, ROI, crops, or clip order makes the teacher give confident but wrong predictions. This check compares `spotter.teacher` with the KOICA run on the same test sequences.
+The option 1 run on the GPU machine scored 210 real ExamCheat videos (`handoff.md` section 3.1). This repository rebuilt that path from its description, so it must reproduce those scores before any number from it reaches a slide.
 
 ## Inputs
 
-- The changed `spotter/` code.
-- `models/teacher/`: the five KOICA fold files and `config.json` (A-02).
-- `test_probs.csv` from the same KOICA run output.
+- `models/teacher.safetensors`: the teacher fold file used in the multi-person runs.
+- The option 1 output of the GPU machine on the 30 held-out real videos, converted to `predictions.csv` columns (`video, track, second, x1, y1, x2, y2, p, ...`), saved as `models/handoff_option1.csv`.
+- The same 30 videos in `data/examcheat/heldout/`.
 
 ## Steps
 
-1. Run `pytest spotter` locally and stop on any failure.
-2. Open a Kaggle notebook with GPU T4 and the `data-slayer-4` competition data attached. Install the `spotter` package from the Git remote, or from a private Kaggle dataset while the repository is private, and attach `models/teacher/` and `test_probs.csv` as a private Kaggle dataset.
-3. Run `python -m ml.parity --n 64 --seed 0` (the script comes with A-04). It draws 64 sequence ids from `sample_submission.csv` with the fixed seed, predicts them with `spotter.teacher`, and compares the results with `test_probs.csv`.
-4. Pass when the maximum absolute P(cheat) difference is at most 0.02 and at least 63 of the 64 sequences get the same label at threshold 0.39 (proposal, Q-06).
-5. On a failure, compare stage by stage on the worst sequence: frames, keypoints, ROIs, crops, then logits. Fix the first stage that differs and run the check again.
+1. Run `python -m pytest` and stop on any failure.
+2. On a CUDA machine: `python -m ml run --backend option1 --videos data/examcheat/heldout --out runs/parity`.
+3. Compare: `python -m ml compare --ref models/handoff_option1.csv --pred runs/parity/predictions.csv --out ml/results/parity.json`.
+4. Pass when `found` is at least 0.98, `score_correlation` at least 0.99, and `same_decision` at least 0.99 (proposal, Q-06).
+5. On a failure, take the worst video and compare stage by stage: sampled frames, pose boxes, track IDs, ROIs, crops, logits. Fix the first stage that differs and run again.
 
 ## Rules
 
-- Competition data stays on Kaggle. Copy back only the summary numbers.
-- The check compares and never tunes. Nothing is chosen from test sequences.
+- Competition data never leaves the team's machines; this check uses only ExamCheat videos.
+- The check compares and never tunes: no threshold or setting is chosen from it.
 
 ## Output
 
-Report the environment (GPU, torch, transformers, ultralytics), the maximum and mean difference, the label agreement, the five worst sequence ids with both probabilities, and pass or fail. Record the result in `docs/TODO.md` on the row of the task that triggered the check.
+Report the environment (GPU, torch, transformers, ultralytics), the four numbers from `ml/results/parity.json`, and pass or fail. Record the result on row A-11 of `docs/TODO.md`.

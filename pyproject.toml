@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spotter"
+version = "0.1.0"
+description = "Per-person exam cheating scores for classroom video (Team KOICA, Data Slayer 4.0 final)"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "scikit-learn>=1.4",
+  "opencv-python-headless>=4.9",
+]
+
+[project.optional-dependencies]
+models = [
+  "torch>=2.4",
+  "transformers==5.23.0",
+  "ultralytics==8.4.215",
+  "safetensors>=0.4",
+  "onnxruntime>=1.18",
+]
+api = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "python-multipart>=0.0.9"]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[tool.setuptools.packages.find]
+include = ["spotter*", "api*", "ml*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
