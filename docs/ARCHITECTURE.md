@@ -70,7 +70,7 @@ The export runs on the GPU machine with the YOWOv3 training code (R-02). `decode
 
 ### Data Flow
 
-1. The judge picks a backend and a file on `/analisis` and enters the access code once.
+1. When `NEXT_PUBLIC_API_URL` is set, the judge picks a backend and a file in the upload panel of `/monitoring` and enters the access code once.
 2. The browser posts the file to `POST /v1/jobs`; Vercel never handles the upload.
 3. The API checks type, size (300 MB), and duration (1 to 60 s), queues the job, and the worker runs `analyze`, updating the progress per second.
 4. The browser polls `GET /v1/jobs/{job_id}` every second and draws the result over the local copy of the video.
@@ -106,9 +106,10 @@ A finished job returns this shape (values illustrative):
 
 ### Web App
 
-- `/` Beranda: the teacher, approach tables, and limits from `web/content/model-card.json`.
-- `/analisis`: access code, backend, upload, progress, video with boxes (`components/VideoOverlay.tsx`), people table, per-person timeline (`components/TrackTimeline.tsx`), calm display toggle, JSON download, and offline opening of a saved video and result.
-- `/label`: the labeling tool of handoff idea 1 (`lib/labels.ts` writes the CSV).
+- `/` landing: what SPOTTER does, a three.js exam hall where one seated person is flagged by the calm display (`components/RoomScene.tsx`), the real per-person score rows of one sample (`components/PersonStrips.tsx`), the pipeline shown with real crops of that sample, the known limits, and a link to monitoring. The page reads `web/public/samples/index.json` and `pipeline.json` at build time; a comment at its top names the `handoff.md` section of every number.
+- `/monitoring`: the analyzed sample clips (ExamCheat-MultiV V2, V3, V4, analyzed beforehand with option 1, as SafeTrip ships prerecorded pipeline output), the video with boxes (`components/VideoOverlay.tsx`), one score row per person, the selected person's timeline (`components/TrackTimeline.tsx`), the people at the current second, the calm display switch, and a JSON download. The upload panel (`components/UploadPanel.tsx`) appears only when the build has `NEXT_PUBLIC_API_URL`. `/analisis` redirects here.
+- `/label`: the labeling tool of handoff idea 1 (`lib/labels.ts` writes the CSV), for the team; no public page links to it.
+- Samples are built from `data/examcheat/` by trimming with ffmpeg, `python -m ml run --backend option1`, and re-encoding to 1280 px, 30 fps H.264 (`docs/README.md`, Samples).
 
 ### Evaluation and Calibration
 
@@ -157,11 +158,11 @@ From `handoff.md` section 6: real video has no per-person labels; synthetic scen
 | B-03 | API host | B-02, Q-02 | Health answers over HTTPS from the Vercel domain |
 | B-04 | CI | Q-05 | The workflow passes on the first push |
 | C-01 | Web scaffold and tokens | None | `npm run build` passes |
-| C-02 | Beranda | C-01 | Every number in `model-card.json` has a source |
-| C-03 | Analisis | C-01, B-01 | Builds and renders; a real result plays with boxes in a browser |
+| C-02 | Landing page | C-01 | Every number on `web/app/page.tsx` has a `handoff.md` source in its top comment |
+| C-03 | Monitoring page | C-01 | Builds and renders; the sample results play with boxes in a browser; upload works when an API is configured |
 | C-04 | Label page | C-01 | Builds and renders; exported CSV loads with `spotter.labels.read` |
-| C-05 | Sample clips and cached results | A-11 | Two or three ExamCheat or team clips with attribution and their results in `web/public/samples/` |
-| C-06 | Vercel deploy | C-03, B-03 | Production URL analyzes a clip; `docs/skills/release-check/SKILL.md` passes |
+| C-05 | Sample clips and cached results | A-06 | Two or three ExamCheat or team clips with attribution and their results in `web/public/samples/` |
+| C-06 | Vercel deploy | C-03, C-05 | Production URL plays the samples; `docs/skills/release-check/SKILL.md` passes; live upload once B-03 is done |
 | D-01 | Label, kappa, and evaluation tooling | A-01 | Tests: CSV round trip, kappa, metrics, IoU join, CLI `eval` and `compare` |
 | D-02 | Calibration tooling | D-01 | Test: Platt scaling moves the mean score toward the label rate |
 | D-03 | Room-test tooling (`run`, `summary`, `compare`) | A-07 | `python -m ml run` writes a JSON per video and `predictions.csv` |

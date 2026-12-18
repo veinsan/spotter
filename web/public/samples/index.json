@@ -1,1 +1,35 @@
-[]
+[
+ {
+  "id": "v2-notes",
+  "name": "Ruang V2, rekaman notes",
+  "detail": "Berlabel contekan, detik 8 sampai 23",
+  "video": "/samples/v2-notes.mp4",
+  "result": "/samples/v2-notes.json",
+  "poster": "/samples/v2-notes.jpg",
+  "seconds": 15,
+  "people": 10,
+  "flagged": 8
+ },
+ {
+  "id": "v3",
+  "name": "Ruang V3",
+  "detail": "Ruang yang tidak dipakai saat melatih",
+  "video": "/samples/v3.mp4",
+  "result": "/samples/v3.json",
+  "poster": "/samples/v3.jpg",
+  "seconds": 7,
+  "people": 9,
+  "flagged": 7
+ },
+ {
+  "id": "v4",
+  "name": "Ruang V4",
+  "detail": "Ruang yang tidak dipakai saat melatih",
+  "video": "/samples/v4.mp4",
+  "result": "/samples/v4.json",
+  "poster": "/samples/v4.jpg",
+  "seconds": 7,
+  "people": 11,
+  "flagged": 6
+ }
+]

@@ -49,9 +49,9 @@ The organizer allows a demo web app in the final presentation as added value out
 2. As a judge, I want a calm display so that a single noisy second does not look like an accusation.
    - **Acceptance criteria:** With "Tampilan tenang" on, a person turns flagged after 2 consecutive seconds at or above the threshold and back to normal after 3 consecutive seconds below it. The raw scores stay visible.
 3. As a judge, I want to pick the backend so that I can compare accuracy and cost.
-   - **Acceptance criteria:** The Analisis page offers option 1, hybrid, and YOWOv3 when their weights are installed, and every result shows the GPU or CPU milliseconds per video second.
+   - **Acceptance criteria:** The upload panel on `/monitoring` offers option 1, hybrid, and YOWOv3 when their weights are installed. The panel appears only when the site is built with `NEXT_PUBLIC_API_URL`.
 4. As a presenter, I want the demo to work without the API so that a network problem does not stop the presentation.
-   - **Acceptance criteria:** The Analisis page opens a saved video and result JSON from `python -m ml run`, and lists sample results from `web/public/samples/index.json` when the folder has any.
+   - **Acceptance criteria:** `/monitoring` plays the sample clips listed in `web/public/samples/index.json` with their results from `python -m ml run`, with no server.
 5. As a labeler, I want to mark cheating ranges per track number so that real classroom video gets per-person labels without drawing boxes.
    - **Acceptance criteria:** The Label page plays a video with option 1 boxes and track numbers, takes a track, a start and end second, a label, a behavior, and a labeler name, keeps the ranges across a page reload, and exports one CSV row per second in the format `video,track,second,label,behavior,labeler`.
 6. As a team member, I want per-person metrics, kappa, and calibration from the CSV files so that every slide number comes from a script.
@@ -59,14 +59,14 @@ The organizer allows a demo web app in the final presentation as added value out
 
 ## 5. Functional Requirements
 
-- **FR-01:** The web app has three pages: Beranda (`/`), Analisis (`/analisis`), and Label (`/label`).
-- **FR-02:** Beranda shows the teacher, the three approaches, their measured AUC and cost, and the known limits, each table with its source in `handoff.md`.
+- **FR-01:** The web app has a landing page (`/`) that leads to one monitoring page (`/monitoring`), as in SafeTrip; the team's labeling page (`/label`) is not linked.
+- **FR-02:** The landing page shows what SPOTTER does, a 3D exam hall with the calm display, real per-person scores of one sample, the pipeline with real crops, and the known limits, each number with its source in `handoff.md`.
 - **FR-03:** The API resamples any frame rate to 30 frames per second, applies MOV rotation, and drops a trailing part shorter than one second.
 - **FR-04:** Option 1 runs YOLO26m-pose (optionally on enlarged input or 20%-overlap tiles), tracks people, and scores each person present in at least 10 frames of a second with the teacher, other people's boxes painted gray.
 - **FR-05:** The YOWOv3 backend scores every person from one pass over 16 frames per second.
 - **FR-06:** The hybrid backend takes boxes from YOWOv3, sends people at least 96 px tall to the teacher, and keeps the YOWOv3 score for smaller people.
 - **FR-07:** Each result holds, per track and second: box, P(cheat), raw flag, calm status, top behavior, and score source.
-- **FR-08:** The Analisis page draws the boxes over the playing video, lists people by maximum score, and shows the selected person's per-second timeline with the threshold line.
+- **FR-08:** The monitoring page draws the boxes over the playing video, shows one score row per person, lists the people at the current second by score, and shows the selected person's per-second timeline with the threshold line.
 - **FR-09:** The API refuses jobs without the access code and reports which backends have their weights installed.
 - **FR-10:** The Label page exports per-second label rows and stores unfinished work in the browser.
 - **FR-11:** `ml` evaluates predictions against labels, matching boxes by Hungarian IoU of at least 0.5 for models that detect people themselves.

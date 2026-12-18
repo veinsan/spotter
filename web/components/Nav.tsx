@@ -2,22 +2,29 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-
-const ITEMS = [
-  { href: "/", name: "Beranda" },
-  { href: "/analisis", name: "Analisis" },
-  { href: "/label", name: "Label" },
-];
+import { IconArrow } from "./Icons";
 
 export default function Nav() {
   const path = usePathname();
+  const home = path === "/";
   return (
-    <nav className="nav">
-      {ITEMS.map((i) => (
-        <Link key={i.href} href={i.href} className={path === i.href ? "active" : undefined}>
-          {i.name}
+    <nav className="topnav" aria-label="Utama">
+      {home ? (
+        <>
+          <a href="#skor" className="hide-sm">Skor per orang</a>
+          <a href="#cara-kerja" className="hide-sm">Cara kerja</a>
+          <a href="#batas" className="hide-sm">Batas</a>
+        </>
+      ) : (
+        <Link href="/" className="hide-sm">Beranda</Link>
+      )}
+      {path === "/monitoring" ? (
+        <a href="#ruang" aria-current="page">Monitoring</a>
+      ) : (
+        <Link href="/monitoring" className="btn btn-small">
+          Buka monitoring <IconArrow size={14} />
         </Link>
-      ))}
+      )}
     </nav>
   );
 }

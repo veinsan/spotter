@@ -8,7 +8,7 @@ Read `docs/PRD.md` for scope, `docs/ARCHITECTURE.md` for the design and task IDs
 
 ## Current State
 
-The demo stack is written and tested on CPU: 26 Python tests pass, and the web app is live at https://spotter-koica.vercel.app. `models/` holds the real teacher and YOLO26m-pose, so option 1 runs; YOWOv3 and the handoff outputs for the parity check are still missing (Q-03 in `docs/TODO.md`). The API is not hosted, because the Azure subscription is disabled (Q-02).
+The demo stack is written and tested on CPU: 26 Python tests pass, and the web app is live at https://spotter-koica.vercel.app: a landing page with a three.js exam hall and a monitoring page that plays three ExamCheat-MultiV rooms analyzed beforehand with option 1 and the real teacher (`web/public/samples/`, steps in `docs/README.md`). `models/` holds the real teacher and YOLO26m-pose, so option 1 runs; YOWOv3 and the handoff outputs for the parity check are still missing (Q-03 in `docs/TODO.md`). The API is not hosted, because the Azure subscription is disabled (Q-02).
 
 ## Tech Stack
 
@@ -27,7 +27,7 @@ The demo stack is written and tested on CPU: 26 Python tests pass, and the web a
 
 ## Design System
 
-`docs/DESIGN.md` holds the tokens, taken from the deck's SPOTTER dashboard mockup: navy `#293782`, amber `#FCA80A`, red `#E4572E` for flagged people and seconds, light blue `#9DB4E8` below the threshold, and Poppins. `web/app/globals.css` declares each token as a CSS variable (`--color-*`, `--rounded-*`, `--space-*`) and holds the shared classes (`.card`, `.btn`, `.kpi`, `.chip`, `.timeline`). Change `docs/DESIGN.md` first, then `globals.css`, then the components.
+`docs/DESIGN.md` holds the tokens, taken from the deck's SPOTTER dashboard mockup: navy `#293782`, amber `#FCA80A`, red `#E4572E` for flagged people and seconds, light blue `#9DB4E8` below the threshold, and Poppins. `web/app/globals.css` declares each token as a CSS variable (`--color-*`, `--rounded-*`, `--space-*`) and holds the shared classes (`.wrap`, `.btn`, `.panel`, `.stat`, `.strip`, `.timeline`, `.scene-box`). Poppins weights 400 to 600 only; red marks flagged people and nothing else. Change `docs/DESIGN.md` first, then `globals.css`, then the components.
 
 ## Project Structure
 
@@ -49,11 +49,10 @@ ml/
   results/                    # Metric JSON files committed for slides (numbers only)
 tests/                        # pytest, synthetic video and a random miniature teacher
 web/
-  app/                        # Routes: / (Beranda), /analisis, /label; globals.css
-  components/                 # VideoOverlay, TrackTimeline, Nav
-  lib/                        # api.ts (result types, API client), labels.ts (label CSV)
-  content/model-card.json     # Numbers on Beranda, each with its handoff.md section
-  public/samples/             # Sample videos and cached results (index.json)
+  app/                        # Routes: / (landing), /monitoring, /label (team only); globals.css
+  components/                 # RoomScene (three.js hero), VideoOverlay, PersonStrips, TrackTimeline, UploadPanel, Nav, Icons
+  lib/                        # api.ts (result types, API client), labels.ts (label CSV), samples.ts
+  public/samples/             # ExamCheat sample clips, their option 1 results, index.json, pipeline figures
 docs/                         # PRD, ARCHITECTURE, DESIGN, TODO, WORKFLOW, README, skills/
 models/                       # Weights, untracked
 data/                         # Datasets, untracked
@@ -75,7 +74,7 @@ data/                         # Datasets, untracked
 - [x] Video sampling to 30 frames per second, pose with tiles, tracking, teacher crops with gray-out
 - [x] Backends option 1, YOWOv3 (ONNX), and hybrid; calm display by hysteresis
 - [x] Jobs API with access code, CORS, limits, and stats
-- [x] Web pages Beranda, Analisis, and Label
+- [x] Landing page with a 3D hall, monitoring page with analyzed ExamCheat samples, and the team's label page
 - [x] `ml` commands for runs, room tests, evaluation, kappa, and calibration
 - [ ] Real weights and parity with the handoff runs (A-11)
 - [ ] Docker images built, API hosted, web deployed (B-02, B-03, C-06)

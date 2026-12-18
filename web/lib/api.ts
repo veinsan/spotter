@@ -28,6 +28,8 @@ export type Job = {
 export type Health = { status: string; available: Record<string, boolean>; loaded: string[]; queued: number };
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+/** Live upload is offered only when the build names an API; otherwise the site plays the analyzed samples. */
+export const API_CONFIGURED = Boolean(process.env.NEXT_PUBLIC_API_URL);
 
 async function call<T>(path: string, init: RequestInit = {}, code?: string): Promise<T> {
   const headers = new Headers(init.headers);

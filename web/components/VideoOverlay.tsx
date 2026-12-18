@@ -10,12 +10,14 @@ type Props = {
   selected: number | null;
   onSecond?: (t: number) => void;
   videoRef?: React.RefObject<HTMLVideoElement | null>;
+  /** Start muted and loop, for the monitoring wall. */
+  autoPlay?: boolean;
 };
 
 const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 /** Video with one box per tracked person at the current second, colored by status. */
-export default function VideoOverlay({ src, result, mode, selected, onSecond, videoRef }: Props) {
+export default function VideoOverlay({ src, result, mode, selected, onSecond, videoRef, autoPlay = false }: Props) {
   const ownRef = useRef<HTMLVideoElement | null>(null);
   const video = videoRef ?? ownRef;
   const canvas = useRef<HTMLCanvasElement | null>(null);
@@ -56,7 +58,8 @@ export default function VideoOverlay({ src, result, mode, selected, onSecond, vi
         g.strokeStyle = col;
         g.lineWidth = tr.id === selected ? 4 : 2;
         g.strokeRect(x1, y1, x2 - x1, y2 - y1);
-        const label = mode === "ids" ? `#${tr.id}` : `#${tr.id} ${fmt(e.p)}`;
+        // on a narrow video the scores collide, so only the track number is drawn there
+        const label = mode === "ids" || w < 600 ? `#${tr.id}` : `#${tr.id} ${fmt(e.p)}`;
         const tw = g.measureText(label).width + 8;
         g.fillStyle = col;
         g.fillRect(x1, Math.max(0, y1 - 18), tw, 18);
@@ -74,7 +77,7 @@ export default function VideoOverlay({ src, result, mode, selected, onSecond, vi
 
   return (
     <div className="video-wrap">
-      <video ref={video} src={src} controls playsInline preload="metadata" />
+      <video ref={video} src={src} controls playsInline preload="metadata" autoPlay={autoPlay} muted={autoPlay} loop={autoPlay} />
       <canvas ref={canvas} />
     </div>
   );

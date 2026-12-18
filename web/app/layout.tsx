@@ -1,35 +1,58 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
+import Link from "next/link";
+import { LogoMark } from "@/components/Icons";
 import Nav from "@/components/Nav";
 import "./globals.css";
 
-const poppins = Poppins({ subsets: ["latin"], weight: ["400", "600", "700", "800"] });
+const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: "SPOTTER: asisten pengawas ujian",
-  description: "Skor curang per orang per detik untuk video ruang ujian. Sistem hanya menandai, pengawas tetap memutuskan.",
+  metadataBase: new URL("https://spotter-koica.vercel.app"),
+  title: "SPOTTER: asisten pengawas untuk video ruang ujian",
+  description: "Kotak, nomor, dan skor curang untuk setiap orang di video ruang ujian, setiap detik. Sistem hanya menandai, pengawas tetap memutuskan.",
+  openGraph: {
+    title: "SPOTTER: asisten pengawas untuk video ruang ujian",
+    description: "Skor curang per orang, setiap detik, pada rekaman ruang ujian ExamCheat-MultiV.",
+    images: ["/share.jpg"],
+    locale: "id_ID",
+    type: "website",
+  },
+  icons: { icon: "/icon.svg" },
 };
+
+export const viewport: Viewport = { themeColor: "#f4f6fb" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id">
       <body className={poppins.className}>
-        <div className="shell">
-          <aside className="sidebar">
-            <div className="logo">
-              SPOT<span>TER</span>
-            </div>
-            <div className="subtitle">Asisten pengawas ujian</div>
+        <a href="#isi" className="skip">Lompat ke isi</a>
+        <header className="topbar">
+          <div className="wrap">
+            <Link href="/" className="brand" aria-label="SPOTTER, beranda">
+              <LogoMark size={28} />
+              SPOTTER
+            </Link>
             <Nav />
-          </aside>
-          <main className="main">
-            {children}
-            <footer className="footer">
-              Sistem hanya menandai. Keputusan akhir tetap di tangan pengawas. Deteksi pose memakai Ultralytics YOLO26
-              (AGPL-3.0).
-            </footer>
-          </main>
-        </div>
+          </div>
+        </header>
+        <main id="isi">{children}</main>
+        <footer className="footer">
+          <div className="wrap">
+            <p>
+              <strong>Sistem hanya menandai. Keputusan akhir tetap di tangan pengawas.</strong> Tim KOICA, final Data Slayer 4.0.
+            </p>
+            <p>
+              <a href="https://github.com/veinsan/spotter">Kode sumber</a>
+            </p>
+            <p>
+              Video contoh: ExamCheat-MultiV oleh rimmajeed di{" "}
+              <a href="https://www.kaggle.com/datasets/rimmajeed/examcheating-multiv-video-based-dataset">Kaggle</a>, CC BY-SA 4.0, dipotong dan
+              diberi kotak, dibagikan dengan lisensi yang sama. Pose: Ultralytics YOLO26 (AGPL-3.0). Encoder: V-JEPA 2 (Meta).
+            </p>
+          </div>
+        </footer>
       </body>
     </html>
   );

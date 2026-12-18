@@ -1,127 +1,127 @@
 ---
 version: alpha
 name: SPOTTER Classroom Demo
-description: Exam proctor assistant demo in the style of Team KOICA's final deck. Navy and amber on a light blue-gray page, with red reserved for flagged people and seconds.
+description: Exam proctor assistant demo in the style of Team KOICA's final deck. A daylight exam hall seen through the system's eyes, navy ink and amber on a light blue-gray page, with red reserved for flagged people and seconds.
 colors:
   primary: "#293782"
   primary-hover: "#1E2A55"
   accent: "#FCA80A"
+  accent-ink: "#8A5A00"
   flag: "#E4572E"
+  flag-ink: "#B93A17"
   below-threshold: "#9DB4E8"
   background: "#F4F6FB"
   surface: "#FFFFFF"
-  border: "#E3E7F2"
-  divider: "#EEF1F7"
+  sunken: "#EAEEF7"
+  border: "rgba(30, 42, 85, 0.10)"
+  divider: "rgba(30, 42, 85, 0.06)"
   text: "#1E2A55"
   text-secondary: "#4A5478"
-  text-muted: "#7A84A6"
+  text-muted: "#66708F"
   axis: "#5A6380"
   review-bg: "#FFF1D6"
-  review-text: "#9A6300"
+  review-text: "#8A5A00"
   on-primary: "#FFFFFF"
 typography:
+  display:
+    fontFamily: Poppins
+    fontSize: clamp(36px, 4.4vw, 60px)
+    fontWeight: 600
+    lineHeight: 1.06
+    letterSpacing: -0.025em
+  section-title:
+    fontFamily: Poppins
+    fontSize: clamp(28px, 3vw, 40px)
+    fontWeight: 600
+    lineHeight: 1.12
+    letterSpacing: -0.02em
   page-title:
     fontFamily: Poppins
     fontSize: 28px
-    fontWeight: 700
-    lineHeight: 1.25
+    fontWeight: 600
+    lineHeight: 1.2
   heading:
     fontFamily: Poppins
-    fontSize: 20px
-    fontWeight: 700
-    lineHeight: 1.3
-  logo:
+    fontSize: 16px
+    fontWeight: 600
+    lineHeight: 1.35
+  lead:
     fontFamily: Poppins
-    fontSize: 22px
-    fontWeight: 800
-    lineHeight: 1.2
-  kpi:
-    fontFamily: Poppins
-    fontSize: 22px
-    fontWeight: 700
-    lineHeight: 1.2
+    fontSize: 18px
+    fontWeight: 400
+    lineHeight: 1.55
   body:
     fontFamily: Poppins
-    fontSize: 14px
+    fontSize: 15px
     fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: 1.55
   label:
     fontFamily: Poppins
-    fontSize: 13px
-    fontWeight: 600
+    fontSize: 14px
+    fontWeight: 500
     lineHeight: 1.4
   caption:
     fontFamily: Poppins
-    fontSize: 12px
+    fontSize: 13px
     fontWeight: 400
-    lineHeight: 1.4
+    lineHeight: 1.45
   micro:
     fontFamily: Poppins
-    fontSize: 11px
-    fontWeight: 400
-    lineHeight: 1.4
+    fontSize: 12px
+    fontWeight: 500
+    lineHeight: 1.3
 rounded:
   bar: 4px
   tag: 6px
-  control: 8px
-  nav: 10px
+  control: 10px
   panel: 12px
-  card: 14px
+  card: 16px
 spacing:
-  xs: 4px
-  sm: 8px
-  md: 12px
-  lg: 16px
-  xl: 22px
+  "1": 4px
+  "2": 8px
+  "3": 12px
+  "4": 16px
+  "5": 24px
+  "6": 32px
+  "7": 48px
+  "8": 64px
+  "9": 96px
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
-    padding: 8px 14px
+    padding: 10px 18px
+    height: 44px
   button-primary-hover:
     backgroundColor: "{colors.primary-hover}"
-    textColor: "{colors.on-primary}"
   button-secondary:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.primary}"
+    backgroundColor: transparent
+    textColor: "{colors.text}"
     borderColor: "{colors.border}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
-    padding: 8px 14px
-  nav-item:
-    textColor: "{colors.text-secondary}"
-    typography: "{typography.body}"
-    rounded: "{rounded.nav}"
-    padding: 10px 12px
-  nav-item-active:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-  card:
+    padding: 10px 18px
+  topbar:
+    backgroundColor: "rgba(244, 246, 251, 0.88)"
+    borderColor: "{colors.divider}"
+    height: 64px
+  panel:
     backgroundColor: "{colors.surface}"
     borderColor: "{colors.border}"
     rounded: "{rounded.card}"
-    padding: 14px
-  kpi-card:
-    backgroundColor: "{colors.surface}"
-    borderColor: "{colors.border}"
+    padding: 24px
+  stat:
+    backgroundColor: "{colors.background}"
     rounded: "{rounded.panel}"
-    padding: 10px 12px
-    valueTypography: "{typography.kpi}"
-  chip:
-    backgroundColor: "{colors.surface}"
-    borderColor: "{colors.border}"
-    textColor: "{colors.text}"
-    typography: "{typography.caption}"
-    rounded: "{rounded.control}"
-    padding: 7px 12px
+    padding: 12px 16px
   review-badge:
     backgroundColor: "{colors.review-bg}"
     textColor: "{colors.review-text}"
     typography: "{typography.micro}"
     rounded: "{rounded.tag}"
-    padding: 3px 8px
+    padding: 2px 8px
   person-box-normal:
     strokeColor: "{colors.below-threshold}"
     strokeWidth: 2px
@@ -133,6 +133,14 @@ components:
     strokeWidth: 2px
   person-box-selected:
     strokeWidth: 4px
+  strip-cell-below:
+    backgroundColor: "{colors.below-threshold}"
+    opacity: 0.18 to 1.0 by P(cheat) / threshold
+    rounded: 3px
+  strip-cell-flag:
+    backgroundColor: "{colors.flag}"
+  current-second:
+    outlineColor: "{colors.accent}"
   timeline-bar-flag:
     backgroundColor: "{colors.flag}"
     rounded: "{rounded.bar}"
@@ -140,78 +148,83 @@ components:
     backgroundColor: "{colors.below-threshold}"
     rounded: "{rounded.bar}"
   threshold-line:
-    strokeColor: "{colors.primary}"
-    strokeWidth: 2px
-    strokeDasharray: 6 5
+    strokeColor: "{colors.text-secondary}"
+    strokeWidth: 1.5px
+    strokeDasharray: 5 5
 ---
 
 ## Overview
 
-The demo is the working version of the SPOTTER dashboard mockup on the deck's MLOps slide (`ppt/build/make_dash.py` in dataslayer), now for a whole classroom: one box per person over the video, a list of people, and one person's timeline. Navy carries navigation and primary actions, amber marks the brand and headline numbers, red marks only people and seconds at or above the threshold, and every surface is light with 1 px borders.
+A daylight exam hall seen the way SPOTTER sees it: every person boxed and numbered, each second scored, one person turning red only after two seconds above the threshold. The site is a landing page that leads to one monitoring page, the structure the owner asked for after SafeTrip. Chrome stays quiet (navy ink, hairlines, light blue-gray ground) so the two moments carry the color: the 3D hall in the hero and the per-person score rows.
 
-The mockup supplies every value except these proposals, awaiting the owners' confirmation (Q-06): `primary-hover`, the `page-title` style, and the 200 px sidebar width.
+Judges watch it on a projector in a lit room and proctors would use it at a desk in daylight, so the site is light.
 
 ## Colors
 
-- `{colors.primary}` for the "SPOT" half of the logo, the active nav item, primary buttons, links, the progress bar, the threshold line, and person boxes on the Label page.
-- `{colors.primary-hover}` for the primary button's hover background.
-- `{colors.accent}` for the "TER" half of the logo and the headline numbers on Beranda. It never marks a status.
-- `{colors.flag}` for flagged person boxes, timeline bars at or above the threshold, flagged counts, and flagged scores in the people table.
-- `{colors.below-threshold}` for person boxes and timeline bars under the threshold.
-- `{colors.background}` for the page, `{colors.surface}` for cards and the sidebar, `{colors.border}` for card and input borders, and `{colors.divider}` between table rows and behind the selected row.
-- `{colors.text}` for main text, `{colors.text-secondary}` for nav items, `{colors.text-muted}` for captions, sources, and helper text, and `{colors.axis}` for timeline tick labels.
+- `{colors.primary}` for primary buttons, links, the logo brackets, focus rings, and the switch when on. `{colors.primary-hover}` for the primary button's hover.
+- `{colors.accent}` for the logo's dot, the current second (strip outline and timeline band), and the review-note dot. It never marks a status. `{colors.accent-ink}` where amber has to be text.
+- `{colors.flag}` for flagged person boxes and tags, strip cells and timeline bars in a flagged second. `{colors.flag-ink}` for flagged numbers set as text. Never on buttons, headings, or decoration.
+- `{colors.below-threshold}` for person boxes, tags, strip cells, and timeline bars under the threshold. Strip cells scale its opacity with P(cheat) divided by the threshold.
+- `{colors.background}` for the page and stat tiles, `{colors.surface}` for panels and the alternate sections, `{colors.sunken}` for empty strip cells and the switch track, `{colors.border}` and `{colors.divider}` for hairlines.
+- `{colors.text}`, `{colors.text-secondary}`, `{colors.text-muted}` are the three text roles; `{colors.axis}` for chart ticks.
 - `{colors.review-bg}` and `{colors.review-text}` for the "Perlu dicek" badge.
+- The 3D hall uses its own material colors from the same world: white desk tops, navy desk panels (`#1B2556`) and chairs (`#243066`), pale floor and tiers, muted shirt tones. Its boxes and tags use the person-box tokens.
 
 ## Typography
 
-Use Poppins everywhere, loaded with `next/font/google`. Apply `page-title` to the page heading, `heading` to card titles, `logo` to the sidebar logo, `kpi` to numbers in KPI cards, `body` to running text, tables, and nav items, `label` to buttons and form labels, `caption` to helper text, chips, sources, and tick labels, and `micro` to badges. Show P(cheat) with two decimals and a decimal point.
+Poppins only, weights 400, 500, and 600, loaded with `next/font/google`. `display` for the landing h1, `section-title` for landing section headings, `page-title` for the monitoring h1, `heading` for panel and stage titles, `lead` under the hero headline, `body` for running text, `label` for buttons and fields, `caption` for helper text and stat labels, `micro` for badges and box tags. Numbers use tabular figures. P(cheat) has two decimals and a decimal point. Sentence case everywhere.
 
 ## Layout
 
-From 1024 px wide, a fixed left sidebar (200 px) holds the logo, the subtitle "Asisten pengawas ujian", and three nav items: Beranda, Analisis, and Label. The main area has `{spacing.xl}` padding and `{spacing.lg}` gaps between cards. Analisis and Label use two columns: the video (and the timeline) on the left, the KPIs, the people table, or the label form on the right.
+Content sits in a 1280 px wrap with 32 px gutters (24 px under 1080 px, 20 px under 640 px). The topbar is 64 px, sticky, with the logo on the left and the links plus one primary button on the right.
+
+Landing, one section per screen at 1440 x 900:
 
 ```text
-+----------+-----------------------------------------------------------------+
-| SPOTTER  | Analisis                                                         |
-| Asisten  | Kode akses [****]  Model [Hibrida v]  Video [pilih]  [Analisis]  |
-| pengawas +------------------------------------+----------------------------+
-|          | +--------------------------------+ | Orang  Ditandai  Detik ms  |
-| Beranda  | | video with a box per person:   | |  15       2       15  140  |
-| Analisis | | #3 0.81 red, #7 0.12 blue      | +----------------------------+
-| Label    | +--------------------------------+ | [Hibrida] [thr 0.32]       |
-|          | P(cheat) per detik, orang #3       | [x] Tampilan tenang        |
-|          | bars per second, dashed 0.32 line  | Orang di video             |
-|          | 0  1  2  3  ...  14                | #3 [Perlu dicek] 0.81 ...  |
-|          |                                    | #7 0.12 ...                |
-+----------+------------------------------------+----------------------------+
++--------------------------------------------------------------------------+
+| [] SPOTTER                     Skor per orang  Cara kerja  Batas  [Buka] |
++--------------------------+-----------------------------------------------+
+| Asisten pengawas untuk   |   3D exam hall, 3 tiers x 4 seats, a box and  |
+| video ruang ujian        |   tag on every person, #6 turns red after 2 s |
+| lead, [Buka monitoring]  |                                               |
+| [Lihat cara kerja]       |                                               |
+| fact line: AUC 0.954     |                                               |
++--------------------------+-----------------------------------------------+
+| Satu baris untuk setiap orang      | frame with boxes | rows #1..#n      |
+| Dari rekaman kelas ke skor         | frame | 3 crops | person timeline   |
+| Yang belum bisa dijamin            | 4 numbers with handoff sources       |
+| Lihat 3 ruang ujian ...                                   [Buka]        |
++--------------------------------------------------------------------------+
 ```
 
-Below 1024 px, the sidebar becomes a top bar with the logo and the links, the columns stack, and the page padding drops to `{spacing.lg}`.
+Monitoring, app proportions: the video, the person rows, and the selected person's timeline on the left; the recordings, the current second's stats, and the people table in a 360 px column on the right. Under 1080 px everything stacks in reading order.
 
 ## Elevation & Depth
 
-Keep every surface flat and separate surfaces with 1 px `{colors.border}` lines. The mockup uses no shadows.
+Flat surfaces separated by hairlines. The only shadow is the switch knob's 1 px. The 3D hall has real light and soft shadows and fades into the page with a mask instead of ending at a hard edge.
 
 ## Shapes
 
-Use `{rounded.bar}` for timeline bars, `{rounded.tag}` for badges, `{rounded.control}` for buttons, inputs, and chips, `{rounded.nav}` for nav items, `{rounded.panel}` for KPI cards and the video frame, and `{rounded.card}` for cards.
+`{rounded.bar}` for timeline bars, 3 px for strip cells and box tags, `{rounded.tag}` for badges, `{rounded.control}` for buttons and inputs, `{rounded.panel}` for stat tiles, thumbnails, and the video, `{rounded.card}` for panels and frames. Chips and the switch are pills.
 
 ## Components
 
-- `button-primary` appears once per form: "Coba Analisis" on Beranda, "Analisis" to start a job, "Tambah" and "Unduh CSV" on Label. `button-secondary` covers samples, downloads, and range shortcuts.
-- `nav-item` and `nav-item-active` build the sidebar; the current page uses `nav-item-active`.
-- Person boxes are drawn on a canvas over the video, one per person scored in the current second, with a filled tag `#id score`: `person-box-flag` or `person-box-normal` on Analisis (by the raw flag, or by the calm status when "Tampilan tenang" is on), `person-box-label` on Label, `person-box-selected` for the selected person.
-- `kpi-card` shows people tracked, people flagged (in `{colors.flag}`), seconds, and milliseconds per video second.
-- `chip` shows the backend, the threshold, and the calm display switch.
-- The people table lists each person by maximum score with the current second's score and behavior; flagged people carry a `review-badge` reading "Perlu dicek".
-- The timeline is an SVG: one bar per second with height equal to P(cheat), `timeline-bar-flag` or `timeline-bar-below`, the `threshold-line` labeled with its value, and one tick per second (one per 5 seconds above 30 seconds). Clicking a second moves the video there.
-- The empty state reads "Belum ada hasil analisis. Unggah video kelas 1 sampai 60 detik atau buka hasil tersimpan."
+- Person boxes are drawn the same way in all three places: a 2 px stroke with a filled tag `#id score` above it. On video they are drawn on a canvas (`VideoOverlay`), in the hero they are DOM boxes placed by projecting each 3D person's bounds (`RoomScene`), and in the pipeline figure they are rendered into the image.
+- Person rows (`PersonStrips`): track number, one cell per second, max P(cheat). The current second has an amber outline; on monitoring a row is a button that selects the person.
+- The timeline (`TrackTimeline`): one bar per second, height P(cheat), dashed threshold line labeled "ambang 0.32" to its right, an amber band behind the current second; clicking a second seeks the video on monitoring.
+- Recording cards: 16:9 thumbnail, name, detail, and "n orang, m perlu dicek"; `aria-pressed` marks the open recording.
+- Stat tiles show tracked people, flagged people (in `{colors.flag-ink}`), and duration. No sparklines or icons inside them.
+- The review note "Sistem hanya menandai. Keputusan akhir tetap di tangan pengawas." sits under every result and in the footer.
+- Icons: the logo mark and the three pipeline step icons were generated with Figma AI (file "SPOTTER web elements") and redrawn in `web/components/Icons.tsx` to take the text color; the arrow is a 1.5 px line.
+
+## Motion
+
+One entrance on load: the hero copy rises 12 px and fades in, 60 ms apart. The 3D hall loops every 12 s (one person looks under the desk, the score rises, the box turns red after 2 s, back to normal after 3 s below), follows the pointer by a few degrees, pauses when off screen or in a hidden tab, and holds a still frame with the red box under reduced motion. Hovers change color or background in 160 ms; buttons press to 0.98; the arrow in a button moves 2 px. Nothing animates on scroll.
 
 ## Do's and Don'ts
 
 - **Do** declare every token in `web/app/globals.css` as a CSS variable with the same name, and change `docs/DESIGN.md` first.
-- **Do** show P(cheat) and the threshold wherever a flag appears.
-- **Do** write "Ditandai" and "Perlu dicek". **Don't** write "Curang" or "Pelaku" about a person on Analisis.
-- **Don't** use `{colors.flag}` for buttons, headings, or decoration.
-- **Don't** use colors outside the palette. Add a token here first when the app needs another color.
-- **Don't** use emoji, gradients, or card shadows.
+- **Do** show P(cheat) and the threshold wherever a flag appears, and say "Perlu dicek" or "Ditandai". **Don't** write "Curang" or "Pelaku" about a person.
+- **Don't** put a kicker or eyebrow above a heading, number sections, or line up same-size icon cards as a page structure.
+- **Don't** use colors outside the palette, gradients on surfaces, gradient text, glows, emoji, or card shadows.
+- **Don't** caption pictures; the ExamCheat, YOLO26, and V-JEPA 2 credits live in one footer line.

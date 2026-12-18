@@ -1,0 +1,12 @@
+{
+ "sample": "v2-notes",
+ "track": 1,
+ "second": 1,
+ "frame": "/samples/pipeline-frame.jpg",
+ "pose": "/samples/pipeline-pose.jpg",
+ "crops": {
+  "body": "/samples/pipeline-body.jpg",
+  "hands": "/samples/pipeline-hands.jpg",
+  "head": "/samples/pipeline-head.jpg"
+ }
+}
