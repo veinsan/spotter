@@ -7,17 +7,15 @@ import "./globals.css";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap" });
 
+const TITLE = "SPOTTER: asisten pengawas untuk video ruang ujian";
+const SHARE = "Skor curang per orang, setiap detik, pada rekaman ruang ujian ExamCheat-MultiV.";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://spotter-koica.vercel.app"),
-  title: "SPOTTER: asisten pengawas untuk video ruang ujian",
+  title: TITLE,
   description: "Kotak, nomor, dan skor curang untuk setiap orang di video ruang ujian, setiap detik. Sistem hanya menandai, pengawas tetap memutuskan.",
-  openGraph: {
-    title: "SPOTTER: asisten pengawas untuk video ruang ujian",
-    description: "Skor curang per orang, setiap detik, pada rekaman ruang ujian ExamCheat-MultiV.",
-    images: ["/share.jpg"],
-    locale: "id_ID",
-    type: "website",
-  },
+  openGraph: { title: TITLE, description: SHARE, siteName: "SPOTTER", images: ["/share.jpg"], locale: "id_ID", type: "website" },
+  twitter: { card: "summary_large_image", title: TITLE, description: SHARE, images: ["/share.jpg"] },
   icons: { icon: "/icon.svg" },
 };
 
@@ -44,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <strong>Sistem hanya menandai. Keputusan akhir tetap di tangan pengawas.</strong> Tim KOICA, final Data Slayer 4.0.
             </p>
             <p>
-              <a href="https://github.com/veinsan/spotter">Kode sumber</a>
+              <a className="src" href="https://github.com/veinsan/spotter">Kode sumber</a>
             </p>
             <p>
               Video contoh: ExamCheat-MultiV oleh rimmajeed di{" "}

@@ -1,26 +1,24 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-
-/** Width of an element, so the timeline is drawn at its real size and its labels stay legible. */
-function useWidth<T extends HTMLElement>() {
-  const ref = useRef<T | null>(null);
-  const [width, setWidth] = useState(600);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => setWidth(Math.round(e.contentRect.width)));
-    ro.observe(el);
-    return () => ro.disconnect();
-  });
-  return [ref, width] as const;
-}
 import PersonStrips from "@/components/PersonStrips";
 import TrackTimeline from "@/components/TrackTimeline";
 import UploadPanel from "@/components/UploadPanel";
 import VideoOverlay from "@/components/VideoOverlay";
 import { API_CONFIGURED, at, BEHAVIOR_ID, fmt, type Result } from "@/lib/api";
 import type { Sample } from "@/lib/samples";
+
+/** Width of an element, so the timeline is drawn at its real size and its labels stay legible. */
+function useWidth() {
+  const [width, setWidth] = useState(600);
+  const ref = useCallback((el: HTMLElement | null) => {
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setWidth(Math.round(e.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, width] as const;
+}
 
 type Active = { id: string; name: string; detail: string; video: string; result: Result };
 
@@ -32,7 +30,7 @@ export default function Monitoring() {
   const [selected, setSelected] = useState<number | null>(null);
   const [second, setSecond] = useState(0);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [lineRef, lineWidth] = useWidth<HTMLDivElement>();
+  const [lineRef, lineWidth] = useWidth();
 
   const open = useCallback(async (s: Sample) => {
     try {

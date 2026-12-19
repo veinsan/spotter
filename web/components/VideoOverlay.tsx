@@ -26,7 +26,8 @@ export default function VideoOverlay({ src, result, mode, selected, onSecond, vi
     const v = video.current;
     const c = canvas.current;
     if (!v || !c) return;
-    const colors = { flag: css("--color-flag"), normal: css("--color-below-threshold"), ids: css("--color-primary"), text: "#FFFFFF" };
+    // tag fills and text keep 4.5:1 contrast: white on dark red or navy, navy ink on light blue
+    const colors = { flag: css("--color-flag"), flagTag: css("--color-flag-ink"), normal: css("--color-below-threshold"), ids: css("--color-primary"), ink: css("--color-text") };
     let raf = 0;
     let last = -1;
     const draw = () => {
@@ -61,9 +62,9 @@ export default function VideoOverlay({ src, result, mode, selected, onSecond, vi
         // on a narrow video the scores collide, so only the track number is drawn there
         const label = mode === "ids" || w < 600 ? `#${tr.id}` : `#${tr.id} ${fmt(e.p)}`;
         const tw = g.measureText(label).width + 8;
-        g.fillStyle = col;
+        g.fillStyle = col === colors.flag ? colors.flagTag : col;
         g.fillRect(x1, Math.max(0, y1 - 18), tw, 18);
-        g.fillStyle = colors.text;
+        g.fillStyle = col === colors.normal ? colors.ink : "#FFFFFF";
         g.fillText(label, x1 + 4, Math.max(13, y1 - 5));
       }
     };

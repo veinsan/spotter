@@ -116,6 +116,16 @@ def test_api_rejects_bad_uploads(tmp_path, client):
     assert client.get("/v1/jobs/nope", headers=h).status_code == 404
 
 
+
+def test_api_limits_wrong_codes(client):
+    bad = {"X-Access-Code": "salah"}
+    assert [client.get("/v1/stats", headers=bad).status_code for _ in range(10)] == [401] * 10
+    # after 10 misses the client waits, even with the right code, so guessing gains nothing
+    assert client.get("/v1/stats", headers={"X-Access-Code": "rahasia"}).status_code == 429
+    h = client.get("/v1/health").headers
+    assert h["x-content-type-options"] == "nosniff" and h["cache-control"] == "no-store"
+    assert client.get("/docs").status_code == 404
+
 def test_available_backends_follow_files(tmp_path):
     env = {"SPOTTER_TEACHER_WEIGHTS": str(tmp_path / "t.safetensors"), "SPOTTER_YOWO_ONNX": str(tmp_path / "y.onnx")}
     assert pipeline.available_backends(env) == {"option1": False, "yowo": False, "hybrid": False}

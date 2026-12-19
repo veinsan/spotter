@@ -1,7 +1,8 @@
 """Jobs API: upload a classroom video, get per-person scores per second. Run: `uvicorn api.main:app`.
 
 Environment: SPOTTER_ACCESS_CODE (required for jobs), SPOTTER_CORS_ORIGINS (comma list), SPOTTER_TEACHER_WEIGHTS,
-SPOTTER_YOWO_ONNX, SPOTTER_POSE_WEIGHTS, SPOTTER_POSE_TILE, SPOTTER_POSE_IMGSZ, SPOTTER_DEVICE.
+SPOTTER_YOWO_ONNX, SPOTTER_POSE_WEIGHTS, SPOTTER_POSE_TILE, SPOTTER_POSE_IMGSZ, SPOTTER_DEVICE. Behind a proxy, set uvicorn's
+FORWARDED_ALLOW_IPS to the proxy address so the wrong-code limit counts each client, not the proxy.
 """
 import json
 import os
@@ -13,7 +14,7 @@ import time
 import uuid
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from spotter import pipeline
@@ -24,6 +25,14 @@ MAX_SECONDS, MIN_SECONDS = 60, 1
 QUEUE_SIZE = 3
 RESULT_TTL_S = 3600
 SUFFIXES = {".mp4", ".mov", ".webm", ".avi", ".mkv"}
+FAILS_MAX, FAILS_WINDOW_S = 10, 600  # wrong access codes per client before a 429
+HEADERS = {
+    "Cache-Control": "no-store",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+}
 
 
 def log(**fields) -> None:
@@ -31,7 +40,15 @@ def log(**fields) -> None:
 
 
 def create_app(loader=pipeline.load_backend, available=pipeline.available_backends) -> FastAPI:
-    app = FastAPI(title="SPOTTER API", version="0.1.0")
+    # No /docs: the web app is the only client, and the strict CSP below would break the docs page
+    app = FastAPI(title="SPOTTER API", version="0.1.0", docs_url=None, redoc_url=None, openapi_url=None)
+
+    @app.middleware("http")
+    async def security_headers(request, call_next):
+        response = await call_next(request)
+        response.headers.update(HEADERS)
+        return response
+
     origins = [o for o in os.environ.get("SPOTTER_CORS_ORIGINS", "http://localhost:3000").split(",") if o]
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"], allow_headers=["X-Access-Code"])
     jobs: dict[str, dict] = {}
@@ -39,13 +56,23 @@ def create_app(loader=pipeline.load_backend, available=pipeline.available_backen
     work: queue.Queue = queue.Queue()
     lock = threading.Lock()
     stats = {"jobs": 0, "seconds": 0, "persons": 0, "compute_s": 0.0, "failed": 0}
+    fails: dict[str, list[float]] = {}
 
-    def check_code(x_access_code: str | None = Header(default=None)) -> None:
+    def check_code(request: Request, x_access_code: str | None = Header(default=None)) -> None:
         code = os.environ.get("SPOTTER_ACCESS_CODE")
         if not code:
             raise HTTPException(503, "SPOTTER_ACCESS_CODE is not set on the server")
-        if not x_access_code or not secrets.compare_digest(x_access_code, code):
-            raise HTTPException(401, "wrong access code")
+        client = request.client.host if request.client else "unknown"
+        now = time.time()
+        with lock:
+            for k in [k for k, v in fails.items() if now - v[-1] > FAILS_WINDOW_S]:
+                del fails[k]
+            if len(recent := [t for t in fails.get(client, []) if now - t < FAILS_WINDOW_S]) >= FAILS_MAX:
+                raise HTTPException(429, "too many wrong access codes, try again in 10 minutes")
+            # bytes, so a non-ASCII header is a wrong code and not a server error
+            if not x_access_code or not secrets.compare_digest(x_access_code.encode(), code.encode()):
+                fails[client] = recent + [now]
+                raise HTTPException(401, "wrong access code")
 
     def worker() -> None:
         while True:
@@ -65,11 +92,11 @@ def create_app(loader=pipeline.load_backend, available=pipeline.available_backen
                     stats["compute_s"] += result["timing"]["compute_s"]
                 log(event="job_done", job=job_id, backend=name, seconds=result["video"]["seconds"],
                     tracks=len(result["tracks"]), ms_per_video_second=result["timing"]["compute_ms_per_video_second"])
-            except Exception as e:  # the job fails, the worker keeps serving
-                job.update(status="failed", error=str(e), finished=time.time())
+            except Exception as e:  # the job fails, the worker keeps serving; the client gets no internals
+                job.update(status="failed", error="analysis failed", finished=time.time())
                 with lock:
                     stats["failed"] += 1
-                log(event="job_failed", job=job_id, backend=name, error=type(e).__name__)
+                log(event="job_failed", job=job_id, backend=name, error=type(e).__name__, detail=str(e)[:200])
             finally:
                 Path(path).unlink(missing_ok=True)
                 work.task_done()

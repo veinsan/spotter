@@ -45,6 +45,9 @@ export default function RoomScene({ fallback }: { fallback: string }) {
   const host = useRef<HTMLDivElement | null>(null);
   const tags = useRef<HTMLDivElement | null>(null);
   const [failed, setFailed] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
+  pausedRef.current = paused;
 
   useEffect(() => {
     const el = host.current;
@@ -70,7 +73,7 @@ export default function RoomScene({ fallback }: { fallback: string }) {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.05;
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
       renderer.domElement.setAttribute("aria-hidden", "true");
       el.prepend(renderer.domElement);
 
@@ -220,15 +223,6 @@ export default function RoomScene({ fallback }: { fallback: string }) {
       ro.observe(el);
       resize();
 
-      let px = 0;
-      let py = 0;
-      const onPointer = (e: PointerEvent) => {
-        const r = el.getBoundingClientRect();
-        px = ((e.clientX - r.left) / r.width - 0.5) * 2;
-        py = ((e.clientY - r.top) / r.height - 0.5) * 2;
-      };
-      window.addEventListener("pointermove", onPointer, { passive: true });
-
       let visible = true;
       const io = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
@@ -237,24 +231,22 @@ export default function RoomScene({ fallback }: { fallback: string }) {
 
       const tmpBox = new THREE.Box3();
       const corners = Array.from({ length: 8 }, () => new THREE.Vector3());
-      const camPos = camBase.clone();
-      const clockStart = performance.now();
+      camera.position.copy(camBase);
+      camera.lookAt(look);
+      // Time advances only while the hall is on screen and not paused, so it resumes where it stopped
+      let elapsed = 0;
+      let prev = performance.now();
       let raf = 0;
 
       const frame = (now: number) => {
         raf = requestAnimationFrame(frame);
-        if (!visible || document.hidden) return;
-        const t = still ? 5.6 : ((now - clockStart) / 1000) % LOOP_S;
+        const dt = now - prev;
+        prev = now;
+        if (!visible || document.hidden || pausedRef.current) return;
+        elapsed += Math.min(dt, 100);
+        const t = still ? 5.6 : (elapsed / 1000) % LOOP_S;
 
-        // Gentle parallax toward the pointer
-        const tx = camBase.x + (still ? 0 : px * 0.6);
-        const ty = camBase.y + (still ? 0 : -py * 0.3);
-        camPos.x += (tx - camPos.x) * 0.04;
-        camPos.y += (ty - camPos.y) * 0.04;
-        camera.position.copy(camPos);
-        camera.lookAt(look);
-
-        const minutes = still ? 18 : 18 + (now - clockStart) / 60000;
+        const minutes = still ? 18 : 18 + elapsed / 60000;
         minHand.rotation.z = -(minutes / 60) * Math.PI * 2;
         hourHand.rotation.z = -((10 + minutes / 60) / 12) * Math.PI * 2;
 
@@ -305,7 +297,6 @@ export default function RoomScene({ fallback }: { fallback: string }) {
         ro.disconnect();
         io.disconnect();
         motion.removeEventListener("change", onMotion);
-        window.removeEventListener("pointermove", onPointer);
         boxEls.forEach(({ b }) => b.remove());
         scene.traverse((o) => {
           const m = o as InstanceType<typeof THREE.Mesh>;
@@ -329,12 +320,20 @@ export default function RoomScene({ fallback }: { fallback: string }) {
     <div
       className="scene"
       ref={host}
-      role="img"
-      aria-label={`Ruang ujian tiga dimensi dengan 12 peserta, masing-masing diberi kotak dan skor. Peserta nomor ${FLAGGED} menunduk ke bawah meja, skornya naik melewati ambang ${THR}, dan kotaknya berubah merah setelah 2 detik.`}
     >
       {failed && <img className="scene-fallback" src={fallback} alt="" />}
-      <div className="scene-tags" ref={tags} />
+      <div
+        className="scene-tags"
+        ref={tags}
+        role="img"
+        aria-label={`Ruang ujian tiga dimensi dengan 12 peserta, masing-masing diberi kotak dan skor. Peserta nomor ${FLAGGED} menunduk ke bawah meja, skornya naik melewati ambang ${THR}, dan kotaknya berubah merah setelah 2 detik.`}
+      />
       <span className="scene-note">Ilustrasi 3D, skor rekaan</span>
+      {!failed && (
+        <button type="button" className="btn btn-secondary btn-small scene-pause" onClick={() => setPaused((x) => !x)}>
+          {paused ? "Putar animasi" : "Jeda animasi"}
+        </button>
+      )}
     </div>
   );
 }

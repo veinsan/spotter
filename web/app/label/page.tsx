@@ -23,7 +23,8 @@ export default function Label() {
 
   useEffect(() => setLabeler(localStorage.getItem("spotter-labeler") ?? ""), []);
   useEffect(() => {
-    if (videoName) setRanges(JSON.parse(localStorage.getItem(key) ?? "[]") as LabelRange[]);
+    // ranges saved before ids existed get one now, so rows keep a stable key
+    if (videoName) setRanges((JSON.parse(localStorage.getItem(key) ?? "[]") as LabelRange[]).map((r) => (r.id ? r : { ...r, id: crypto.randomUUID() })));
   }, [videoName, key]);
   const save = (next: LabelRange[]) => {
     setRanges(next);
@@ -52,7 +53,7 @@ export default function Label() {
     if (track === null || !labeler.trim()) return setError("Pilih jejak dan isi nama pelabel.");
     if (startS < 0 || endS < startS || endS > max) return setError(`Rentang detik harus 0 sampai ${max}, mulai tidak lebih dari selesai.`);
     localStorage.setItem("spotter-labeler", labeler.trim());
-    save([...ranges, { track, start: startS, end: endS, label: cheat ? 1 : 0, behavior: cheat ? behavior : "normal", labeler: labeler.trim() }]);
+    save([...ranges, { id: crypto.randomUUID(), track, start: startS, end: endS, label: cheat ? 1 : 0, behavior: cheat ? behavior : "normal", labeler: labeler.trim() }]);
     setError(null);
   };
 
@@ -119,13 +120,13 @@ export default function Label() {
               <table>
                 <thead><tr><th>Jejak</th><th>Detik</th><th>Label</th><th>Pelabel</th><th /></tr></thead>
                 <tbody>
-                  {ranges.map((r, i) => (
-                    <tr key={i}>
+                  {ranges.map((r) => (
+                    <tr key={r.id}>
                       <td className="clickable" onClick={() => videoRef.current && (videoRef.current.currentTime = r.start + 0.5)}>#{r.track}</td>
                       <td>{r.start} sampai {r.end}</td>
                       <td className={r.label ? "flag-text" : undefined}>{r.label ? behaviorName(r.behavior) : "Normal"}</td>
                       <td>{r.labeler}</td>
-                      <td><button className="btn btn-secondary" onClick={() => save(ranges.filter((_, j) => j !== i))}>Hapus</button></td>
+                      <td><button className="btn btn-secondary" onClick={() => save(ranges.filter((x) => x.id !== r.id))}>Hapus</button></td>
                     </tr>
                   ))}
                 </tbody>

@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import Link from "next/link";
-import { IconArrow, IconCrops, IconDetect, IconReview } from "@/components/Icons";
+import { IconArrow } from "@/components/Icons";
 import PersonStrips from "@/components/PersonStrips";
 import RoomScene from "@/components/RoomScene";
 import TrackTimeline from "@/components/TrackTimeline";
+import type { Metadata } from "next";
 import type { Result } from "@/lib/api";
 import type { Sample } from "@/lib/samples";
 
@@ -15,6 +16,8 @@ import type { Sample } from "@/lib/samples";
 //   0.04 to 0.08 AUC          handoff.md section 6, item 4
 //   24% recall under 48 px    handoff.md section 4.1
 //   threshold 0.32, 2 s on, 3 s off, crop sizes   handoff.md sections 1, 3.1 and 7 (idea 4)
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 type Pipeline = { sample: string; track: number; second: number; frame: string; pose: string; crops: { body: string; hands: string; head: string } };
 
@@ -32,7 +35,7 @@ export default function Beranda() {
   return (
     <>
       <section className="wrap hero">
-        <div data-enter>
+        <div>
           <h1>Asisten pengawas untuk video ruang ujian</h1>
           <p className="lead">
             SPOTTER memberi setiap peserta di video kelas sebuah kotak, nomor, dan skor curang untuk setiap detik. Sistem menandai siapa yang perlu
@@ -85,14 +88,14 @@ export default function Beranda() {
           </div>
           <div className="pipeline">
             <div className="stage">
-              <div className="stage-label"><IconDetect /><h3>Deteksi dan lacak orang</h3></div>
+              <h3>Deteksi dan lacak orang</h3>
               <div className="frame">
                 <img src={pipe.pose} alt={`Frame detik ${pipe.second} dengan kotak dan kerangka pose setiap orang dari YOLO26m-pose`} width={1280} height={720} loading="lazy" />
               </div>
               <p>YOLO26m-pose di 30 frame per detik. Pelacak Hungarian mencocokkan kotak antar frame, jadi nomor orang tetap sama dari detik ke detik.</p>
             </div>
             <div className="stage">
-              <div className="stage-label"><IconCrops /><h3>Tiga potongan per orang</h3></div>
+              <h3>Tiga potongan per orang</h3>
               <div className="crops">
                 <img src={pipe.crops.body} alt={`Potongan badan orang #${person.id}, 192 px`} width={192} height={192} loading="lazy" />
                 <img src={pipe.crops.hands} alt={`Potongan tangan orang #${person.id}, 256 px`} width={256} height={256} loading="lazy" />
@@ -101,7 +104,7 @@ export default function Beranda() {
               <p>Badan 192 px, tangan 256 px, kepala 192 px. Orang lain yang masuk ke dalam potongan diwarnai abu-abu, supaya skor tidak tercampur dengan tetangga.</p>
             </div>
             <div className="stage">
-              <div className="stage-label"><IconReview /><h3>Skor tiap detik, ditandai dengan tenang</h3></div>
+              <h3>Skor tiap detik, ditandai dengan tenang</h3>
               <TrackTimeline track={person} seconds={result.video.seconds} thr={result.threshold} mode="calm" w={270} h={120} />
               <p>
                 V-JEPA 2 ViT-L dengan 8 blok atas yang di-fine-tune memilih satu dari 9 perilaku. Orang ditandai setelah 2 detik di atas ambang dan

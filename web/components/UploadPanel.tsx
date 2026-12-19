@@ -36,7 +36,7 @@ export default function UploadPanel({ onResult }: { onResult: (result: Result, v
           const j = await getJob(job_id, code);
           setJob(j);
           if (j.status === "done" && j.result) onResult(j.result, url);
-          else if (j.status === "failed") setError(j.error ?? "Analisis gagal.");
+          else if (j.status === "failed") setError("Analisis gagal di server. Coba video lain, atau kirim waktu kejadiannya ke Tim KOICA.");
           else setTimeout(poll, 1000);
         } catch (e) {
           setError((e as Error).message);

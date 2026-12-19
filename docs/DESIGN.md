@@ -162,12 +162,12 @@ Judges watch it on a projector in a lit room and proctors would use it at a desk
 ## Colors
 
 - `{colors.primary}` for primary buttons, links, the logo brackets, focus rings, and the switch when on. `{colors.primary-hover}` for the primary button's hover.
-- `{colors.accent}` for the logo's dot, the current second (strip outline and timeline band), and the review-note dot. It never marks a status. `{colors.accent-ink}` where amber has to be text.
-- `{colors.flag}` for flagged person boxes and tags, strip cells and timeline bars in a flagged second. `{colors.flag-ink}` for flagged numbers set as text. Never on buttons, headings, or decoration.
-- `{colors.below-threshold}` for person boxes, tags, strip cells, and timeline bars under the threshold. Strip cells scale its opacity with P(cheat) divided by the threshold.
-- `{colors.background}` for the page and stat tiles, `{colors.surface}` for panels and the alternate sections, `{colors.sunken}` for empty strip cells and the switch track, `{colors.border}` and `{colors.divider}` for hairlines.
+- `{colors.accent}` for the logo's dot and the current second (strip outline and timeline band). It never marks a status. `{colors.accent-ink}` where amber has to be text.
+- `{colors.flag}` for flagged person boxes, strip cells and timeline bars in a flagged second. `{colors.flag-ink}` for flagged numbers set as text and for the fill of flagged box tags, so their white text keeps 4.5:1 (white on `{colors.flag}` is only 3.7:1). Never on buttons, headings, or decoration.
+- `{colors.below-threshold}` for person boxes, tags (with `{colors.text}` on them), strip cells, and timeline bars under the threshold. Strip cells scale its opacity with P(cheat) divided by the threshold.
+- `{colors.background}` for the page and the topbar, `{colors.surface}` for panels and the alternate sections, `{colors.sunken}` for empty strip cells and the switch track, `{colors.border}` and `{colors.divider}` for hairlines.
 - `{colors.text}`, `{colors.text-secondary}`, `{colors.text-muted}` are the three text roles; `{colors.axis}` for chart ticks.
-- `{colors.review-bg}` and `{colors.review-text}` for the "Perlu dicek" badge.
+- `{colors.review-bg}` and `{colors.review-text}` for the "Perlu dicek" badge; `{colors.review-text}` alone for the review note under results.
 - The 3D hall uses its own material colors from the same world: white desk tops, navy desk panels (`#1B2556`) and chairs (`#243066`), pale floor and tiers, muted shirt tones. Its boxes and tags use the person-box tokens.
 
 ## Typography
@@ -176,7 +176,7 @@ Poppins only, weights 400, 500, and 600, loaded with `next/font/google`. `displa
 
 ## Layout
 
-Content sits in a 1280 px wrap with 32 px gutters (24 px under 1080 px, 20 px under 640 px). The topbar is 64 px, sticky, with the logo on the left and the links plus one primary button on the right.
+Content sits in a 1280 px wrap with 32 px gutters (24 px under 1080 px, 20 px under 640 px). The topbar is 64 px, sticky, solid page color with a hairline below (no blur), with the logo on the left and the links plus one primary button on the right.
 
 Landing, one section per screen at 1440 x 900:
 
@@ -205,7 +205,7 @@ Flat surfaces separated by hairlines. The only shadow is the switch knob's 1 px.
 
 ## Shapes
 
-`{rounded.bar}` for timeline bars, 3 px for strip cells and box tags, `{rounded.tag}` for badges, `{rounded.control}` for buttons and inputs, `{rounded.panel}` for stat tiles, thumbnails, and the video, `{rounded.card}` for panels and frames. Chips and the switch are pills.
+`{rounded.bar}` for timeline bars, 3 px for strip cells and box tags, `{rounded.tag}` for badges, `{rounded.control}` for buttons and inputs, `{rounded.panel}` for thumbnails and the video, `{rounded.card}` for panels and frames. Chips and the switch are pills.
 
 ## Components
 
@@ -213,18 +213,19 @@ Flat surfaces separated by hairlines. The only shadow is the switch knob's 1 px.
 - Person rows (`PersonStrips`): track number, one cell per second, max P(cheat). The current second has an amber outline; on monitoring a row is a button that selects the person.
 - The timeline (`TrackTimeline`): one bar per second, height P(cheat), dashed threshold line labeled "ambang 0.32" to its right, an amber band behind the current second; clicking a second seeks the video on monitoring.
 - Recording cards: 16:9 thumbnail, name, detail, and "n orang, m perlu dicek"; `aria-pressed` marks the open recording.
-- Stat tiles show tracked people, flagged people (in `{colors.flag-ink}`), and duration. No sparklines or icons inside them.
+- The clip stats (tracked people, flagged people in `{colors.flag-ink}`, duration) are plain figures over a hairline inside the recordings panel, never tiles: no box inside a panel. No sparklines or icons.
 - The review note "Sistem hanya menandai. Keputusan akhir tetap di tangan pengawas." sits under every result and in the footer.
-- Icons: the logo mark and the three pipeline step icons were generated with Figma AI (file "SPOTTER web elements") and redrawn in `web/components/Icons.tsx` to take the text color; the arrow is a 1.5 px line.
+- Icons: the logo mark was generated with Figma AI (file "SPOTTER web elements") and redrawn in `web/components/Icons.tsx`; the arrow is a 1.5 px line. The three pipeline step icons from the same file were dropped on 2026-12-19: they repeated the stage headings and the real figures under them.
 
 ## Motion
 
-One entrance on load: the hero copy rises 12 px and fades in, 60 ms apart. The 3D hall loops every 12 s (one person looks under the desk, the score rises, the box turns red after 2 s, back to normal after 3 s below), follows the pointer by a few degrees, pauses when off screen or in a hidden tab, and holds a still frame with the red box under reduced motion. Hovers change color or background in 160 ms; buttons press to 0.98; the arrow in a button moves 2 px. Nothing animates on scroll.
+Content is visible on load; nothing enters or animates on scroll. The 3D hall loops every 12 s (one person looks under the desk, the score rises, the box turns red after 2 s, back to normal after 3 s below) from a fixed camera, pauses when off screen, in a hidden tab, or with its "Jeda animasi" button, and holds a still frame with the red box under reduced motion (the button is hidden then). Hovers change color or background in 160 ms, picture zooms and box colors take 240 ms; buttons press to 0.98; the arrow in a button moves 2 px.
 
 ## Do's and Don'ts
 
 - **Do** declare every token in `web/app/globals.css` as a CSS variable with the same name, and change `docs/DESIGN.md` first.
 - **Do** show P(cheat) and the threshold wherever a flag appears, and say "Perlu dicek" or "Ditandai". **Don't** write "Curang" or "Pelaku" about a person.
 - **Don't** put a kicker or eyebrow above a heading, number sections, or line up same-size icon cards as a page structure.
-- **Don't** use colors outside the palette, gradients on surfaces, gradient text, glows, emoji, or card shadows.
+- **Don't** use colors outside the palette, gradients on surfaces, gradient text, glows, blur or glass, emoji, card shadows, dots that are not a live status, or effects that follow the cursor.
+- **Do** give every control outside running text a 44 px tap target (person rows grow to 44 px on touch screens).
 - **Don't** caption pictures; the ExamCheat, YOLO26, and V-JEPA 2 credits live in one footer line.

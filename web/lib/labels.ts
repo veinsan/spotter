@@ -9,7 +9,7 @@ export const LABEL_BEHAVIORS: { code: string; name: string }[] = [
   { code: "lainnya", name: "Lainnya" },
 ];
 
-export type LabelRange = { track: number; start: number; end: number; label: 0 | 1; behavior: string; labeler: string };
+export type LabelRange = { id: string; track: number; start: number; end: number; label: 0 | 1; behavior: string; labeler: string };
 
 export function toCsv(video: string, ranges: LabelRange[]): string {
   const rows = ["video,track,second,label,behavior,labeler"];

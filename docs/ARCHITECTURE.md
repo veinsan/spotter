@@ -81,8 +81,8 @@ The export runs on the GPU machine with the YOWOv3 training code (R-02). `decode
 | Method and path | Request | Response |
 | --- | --- | --- |
 | `GET /v1/health` | None | `available` (backends with weights installed), `loaded`, `queued` |
-| `POST /v1/jobs` | Multipart `file`, form field `backend` (`option1`, `yowo`, or `hybrid`), header `X-Access-Code` | `202` with `job_id`. `401` wrong code, `413` over 300 MB, `415` unsupported or unreadable file, `422` duration outside 1 to 60 s or unknown backend, `429` queue full, `503` weights missing or access code not configured |
-| `GET /v1/jobs/{job_id}` | Header `X-Access-Code` | `status`, `backend`, `progress`, `result`, `error`; `404` unknown or expired |
+| `POST /v1/jobs` | Multipart `file`, form field `backend` (`option1`, `yowo`, or `hybrid`), header `X-Access-Code` | `202` with `job_id`. `401` wrong code, `413` over 300 MB, `415` unsupported or unreadable file, `422` duration outside 1 to 60 s or unknown backend, `429` queue full or 10 wrong access codes from one client in 10 minutes, `503` weights missing or access code not configured |
+| `GET /v1/jobs/{job_id}` | Header `X-Access-Code` | `status`, `backend`, `progress`, `result`, `error` (only "analysis failed"; the exception goes to the server log); `404` unknown or expired |
 | `GET /v1/stats` | Header `X-Access-Code` | Jobs, seconds, persons, failures, and mean milliseconds per video second since start |
 
 A finished job returns this shape (values illustrative):
@@ -122,7 +122,8 @@ A finished job returns this shape (values illustrative):
 
 - `web/` on Vercel: https://spotter-koica.vercel.app (project `spotter`). Set `NEXT_PUBLIC_API_URL` to the API's HTTPS address in the Vercel project settings, then redeploy: the value is baked in at build time.
 - The API in Docker. Option 1 and hybrid need a CUDA host (`api/Dockerfile.gpu`, weights mounted at `/app/models`); YOWOv3 alone can run on the CPU image. A VM host needs TLS through a domain with Caddy or through Cloudflare Tunnel, because browsers block HTTP calls from an HTTPS page.
-- `SPOTTER_CORS_ORIGINS` lists `https://spotter-koica.vercel.app`; `SPOTTER_ACCESS_CODE` stays in the host's environment (`.env.example` lists every variable).
+- `SPOTTER_CORS_ORIGINS` lists `https://spotter-koica.vercel.app`; `SPOTTER_ACCESS_CODE` stays in the host's environment (`.env.example` lists every variable). Behind a proxy, set uvicorn's `FORWARDED_ALLOW_IPS` to the proxy address so the wrong-code limit counts each client.
+- Security headers: the API sends `Cache-Control: no-store`, a `default-src 'none'` CSP, HSTS, `nosniff`, and `no-referrer`, and serves no `/docs`. The web app sends a CSP (scripts and connections only to itself and `NEXT_PUBLIC_API_URL`), HSTS, `nosniff`, `X-Frame-Options: DENY`, a referrer policy, and a permissions policy from `web/next.config.ts`, which also redirects `spotter-three-tau.vercel.app` to the current domain.
 
 ## Rules From the Runs
 
@@ -153,7 +154,7 @@ From `handoff.md` section 6: real video has no per-person labels; synthetic scen
 | A-09 | Hybrid backend | A-07, A-08 | Test: a 200 px person gets a teacher score, a 50 px person keeps the YOWOv3 score |
 | A-10 | Hysteresis | A-01 | Test: on after 2 s, off after 3 s, reset on a gap |
 | A-11 | Teacher parity with the handoff runs | A-07, Q-03 | `docs/skills/parity-check/SKILL.md` passes on the held-out real videos |
-| B-01 | Jobs API | A-07 | Tests: job flow, 401, 415, 422, 503, 404; live check of health, CORS, and 401 |
+| B-01 | Jobs API | A-07 | Tests: job flow, 401, 415, 422, 503, 404, 429 after 10 wrong codes, security headers; live check of health, CORS, and 401 |
 | B-02 | Docker images | B-01 | `docker build` succeeds for both images and `GET /v1/health` answers |
 | B-03 | API host | B-02, Q-02 | Health answers over HTTPS from the Vercel domain |
 | B-04 | CI | Q-05 | The workflow passes on the first push |

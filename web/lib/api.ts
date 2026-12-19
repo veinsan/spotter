@@ -31,14 +31,27 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000
 /** Live upload is offered only when the build names an API; otherwise the site plays the analyzed samples. */
 export const API_CONFIGURED = Boolean(process.env.NEXT_PUBLIC_API_URL);
 
+/** What failed and what to do next, by API status code (api/main.py). */
+const ERRORS: Record<number, string> = {
+  401: "Kode akses salah. Minta kode yang benar ke Tim KOICA.",
+  404: "Hasil analisis tidak ditemukan atau sudah dihapus setelah 1 jam. Unggah ulang videonya.",
+  413: "Video lebih besar dari 300 MB. Potong atau kompres videonya dulu.",
+  415: "Berkas ini tidak bisa dibaca sebagai video. Pakai MP4, MOV, WebM, AVI, atau MKV.",
+  422: "Durasi video harus 1 sampai 60 detik. Potong videonya dulu.",
+  429: "Server sedang sibuk atau kode salah terlalu sering. Coba lagi dalam 10 menit.",
+  503: "Model ini belum terpasang di server. Pilih model lain.",
+};
+
 async function call<T>(path: string, init: RequestInit = {}, code?: string): Promise<T> {
   const headers = new Headers(init.headers);
   if (code) headers.set("X-Access-Code", code);
-  const res = await fetch(`${API_URL}${path}`, { ...init, headers });
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.detail ?? `HTTP ${res.status}`);
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, { ...init, headers });
+  } catch {
+    throw new Error("Server analisis tidak bisa dihubungi. Periksa koneksi, lalu coba lagi.");
   }
+  if (!res.ok) throw new Error(ERRORS[res.status] ?? `Server analisis menolak permintaan (kode ${res.status}). Coba lagi nanti.`);
   return res.json() as Promise<T>;
 }
 

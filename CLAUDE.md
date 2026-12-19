@@ -8,7 +8,7 @@ Read `docs/PRD.md` for scope, `docs/ARCHITECTURE.md` for the design and task IDs
 
 ## Current State
 
-The demo stack is written and tested on CPU: 26 Python tests pass, and the web app is live at https://spotter-koica.vercel.app: a landing page with a three.js exam hall and a monitoring page that plays three ExamCheat-MultiV rooms analyzed beforehand with option 1 and the real teacher (`web/public/samples/`, steps in `docs/README.md`). `models/` holds the real teacher and YOLO26m-pose, so option 1 runs; YOWOv3 and the handoff outputs for the parity check are still missing (Q-03 in `docs/TODO.md`). The API is not hosted, because the Azure subscription is disabled (Q-02).
+The demo stack is written and tested on CPU: 27 Python tests and 1 web test pass, and the web app is live at https://spotter-koica.vercel.app: a landing page with a three.js exam hall and a monitoring page that plays three ExamCheat-MultiV rooms analyzed beforehand with option 1 and the real teacher (`web/public/samples/`, steps in `docs/README.md`). `models/` holds the real teacher and YOLO26m-pose, so option 1 runs; YOWOv3 and the handoff outputs for the parity check are still missing (Q-03 in `docs/TODO.md`). The API is not hosted, because the Azure subscription is disabled (Q-02).
 
 ## Tech Stack
 
@@ -96,7 +96,8 @@ data/                         # Datasets, untracked
 
 ## Testing and Build
 
-- `python -m pytest` from the repository root: 26 tests on synthetic video, the miniature teacher, and fake detectors. Success: all pass, no network needed.
+- `python -m pytest` from the repository root: 27 tests on synthetic video, the miniature teacher, and fake detectors. Success: all pass, no network needed.
+- `npm test` in `web/`: the label CSV writer (`node --test`, Node 22.18 or newer strips the types).
 - `npm run build` in `web/`. Success: the build finishes with zero TypeScript errors.
 - `docs/skills/parity-check/SKILL.md` once real weights are in `models/`.
 - `docker build -f api/Dockerfile .` and `docker build -f api/Dockerfile.gpu .` from the repository root, then `GET /v1/health`.

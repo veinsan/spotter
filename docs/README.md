@@ -47,10 +47,11 @@ Put the weights in `models/` (`teacher.safetensors`, `yowo_y2.onnx`), copy `.env
 uvicorn api.main:app --port 8000
 ```
 
-Web, from `web/` (Node 20.9 or newer):
+Web, from `web/` (Node 22.18 or newer):
 
 ```bash
 npm install
+npm test
 npm run dev
 ```
 
