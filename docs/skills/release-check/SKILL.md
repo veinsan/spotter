@@ -1,6 +1,6 @@
 ---
 name: release-check
-description: Use before deploying api/ or web/, before sharing a demo link, and before making the repository public, to check data, secrets, access control, licenses, and the numbers shown to judges.
+description: Use before deploying api/ or web/ (a push to main deploys web/), before sharing a demo link, and before making the repository public, to check data, secrets, access control, licenses, and the numbers shown to judges.
 ---
 
 # Release Check

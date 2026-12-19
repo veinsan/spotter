@@ -29,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="topbar">
           <div className="wrap">
             <Link href="/" className="brand" aria-label="SPOTTER, beranda">
-              <LogoMark size={28} />
+              <LogoMark />
               SPOTTER
             </Link>
             <Nav />

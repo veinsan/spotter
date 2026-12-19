@@ -114,3 +114,5 @@ Provide the commands in this order, with values that match the task:
 2. `git diff --cached` to review the staged changes.
 3. `git commit -m` with a message that says what changed and why, for example `git commit -m "Match small people by center distance so tracks survive low IoU"`.
 4. `git push origin main` (remote `https://github.com/veinsan/spotter.git`).
+
+A push to `main` deploys production on Vercel (project Root Directory `web`), so run `docs/skills/release-check/SKILL.md` before pushing a change to `web/`.

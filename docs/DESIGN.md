@@ -162,8 +162,8 @@ Judges watch it on a projector in a lit room and proctors would use it at a desk
 
 ## Colors
 
-- `{colors.primary}` for primary buttons, links, the logo brackets, focus rings, and the open recording tab. `{colors.primary-hover}` for the primary button's hover.
-- `{colors.accent}` for the logo's dot, the current second's band in the timeline, and the selected person's row (at 16% opacity). It never marks a status. `{colors.accent-ink}` where amber has to be text.
+- `{colors.primary}` for primary buttons, links, the logo tile, focus rings, and the open recording tab. `{colors.primary-hover}` for the primary button's hover.
+- `{colors.accent}` for the logo's lens, the current second's band in the timeline, and the selected person's row (at 16% opacity). It never marks a status. `{colors.accent-ink}` where amber has to be text.
 - `{colors.flag}` for flagged person boxes, the crop frames in the Perlu dicek list, and history segments and timeline bars in a flagged second. `{colors.flag-ink}` for flagged numbers set as text and for the fill of flagged box tags, so their white text keeps 4.5:1 (white on `{colors.flag}` is only 3.7:1). Never on buttons, headings, or decoration.
 - `{colors.below-threshold}` for person boxes, tags (with `{colors.text}` on them), history segments where a person is seen but not flagged (at 65%), and timeline bars under the threshold. One flat tint, never graded by score: a graded grid was hard to read.
 - `{colors.background}` for the page and the topbar, `{colors.surface}` for panels and the alternate sections, `{colors.sunken}` for the history track where a person is out of view, `{colors.border}` and `{colors.divider}` for hairlines.
@@ -233,7 +233,7 @@ Flat surfaces separated by hairlines, with no shadows. The 3D hall has real ligh
 - Summary under the video: name and detail, then "n orang terpantau, m pernah ditandai, s detik" as plain text.
 - Upload panel (`UploadPanel`): server status (no link, unreachable, or ready with its host), then file, access code, and model when more than one is installed; size and length are checked in the browser against the server's limits before the upload; while a job runs it shows the stage, a progress bar, and the time left from the pace of the finished seconds.
 - The review note "Sistem hanya menandai. Keputusan akhir tetap di tangan pengawas." sits under every result and in the footer.
-- Icons: the logo mark was generated with Figma AI (file "SPOTTER web elements") and redrawn in `web/components/Icons.tsx`; the arrow is a 1.5 px line. The three pipeline step icons from the same file were dropped on 2026-12-19: they repeated the stage headings and the real figures under them.
+- Logo (`LogoMark` in `web/components/Icons.tsx`, the same drawing in `web/public/icon.svg`): a white CCTV camera on a wall arm inside a 30 px navy tile with an 8 px radius, its lens amber, beside the SPOTTER wordmark. Drawn for SPOTTER on 2026-12-20 after the owner asked for a CCTV mark in the tile style of SafeTrip; it replaced the Figma AI viewfinder mark. The arrow is a 1.5 px line.
 
 ## Motion
 
