@@ -326,7 +326,7 @@ export default function RoomScene({ fallback }: { fallback: string }) {
         className="scene-tags"
         ref={tags}
         role="img"
-        aria-label={`Ruang ujian tiga dimensi dengan 12 peserta, masing-masing diberi kotak dan skor. Peserta nomor ${FLAGGED} menunduk ke bawah meja, skornya naik melewati ambang ${THR}, dan kotaknya berubah merah setelah 2 detik.`}
+        aria-label={`Ruang ujian tiga dimensi dengan 12 peserta, masing-masing diberi kotak dan skor. Peserta nomor ${FLAGGED} menunduk ke bawah meja, skornya naik melewati threshold ${THR}, dan kotaknya berubah merah setelah 2 detik.`}
       />
       {!failed && (
         <button type="button" className="btn btn-secondary btn-small scene-pause" onClick={() => setPaused((x) => !x)}>

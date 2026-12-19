@@ -8,12 +8,12 @@ import "./globals.css";
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap" });
 
 const TITLE = "SPOTTER: asisten pengawas untuk video ruang ujian";
-const SHARE = "Skor curang per orang, setiap detik, pada rekaman ruang ujian ExamCheat-MultiV.";
+const SHARE = "Tahu siapa yang perlu dicek lebih dulu: skor per orang, setiap detik, pada video ruang ujian.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://spotter-koica.vercel.app"),
   title: TITLE,
-  description: "Kotak, nomor, dan skor curang untuk setiap orang di video ruang ujian, setiap detik. Sistem hanya menandai, pengawas tetap memutuskan.",
+  description: "SPOTTER memberi setiap orang di video ruang ujian kotak, nomor, dan skor setiap detik, lalu menunjukkan siapa yang perlu dicek pengawas lebih dulu.",
   openGraph: { title: TITLE, description: SHARE, siteName: "SPOTTER", images: ["/share.jpg"], locale: "id_ID", type: "website" },
   twitter: { card: "summary_large_image", title: TITLE, description: SHARE, images: ["/share.jpg"] },
   icons: { icon: "/icon.svg" },

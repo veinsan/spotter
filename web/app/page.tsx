@@ -37,8 +37,8 @@ export default function Beranda() {
         <div>
           <h1>Asisten pengawas untuk video ruang ujian</h1>
           <p className="lead">
-            SPOTTER memberi setiap peserta di video kelas sebuah kotak, nomor, dan skor curang untuk setiap detik, lalu menunjukkan siapa yang perlu
-            dicek pengawas lebih dulu.
+            SPOTTER membantu pengawas membaca video ruang ujian. Setiap orang di video diberi kotak, nomor, dan skor setiap detik, lalu SPOTTER
+            menunjukkan siapa yang perlu dicek lebih dulu.
           </p>
           <div className="actions">
             <Link href="/monitoring" className="btn">Buka monitoring <IconArrow /></Link>
@@ -53,10 +53,10 @@ export default function Beranda() {
           <div className="section-head">
             <h2>Kapan setiap orang ditandai</h2>
             <p>
-              Hasil asli SPOTTER pada rekaman ExamCheat V2 yang berlabel contekan, {sample.seconds} detik. Satu baris untuk satu orang. Bagian merah
-              adalah detik saat orang itu perlu dicek, yaitu setelah skornya {result.hysteresis.on_s} detik berturut-turut di atas ambang{" "}
-              {result.threshold.toFixed(2)}. Di ruang baru, teacher terlalu sering menandai orang: {flagged} dari {result.tracks.length} orang di
-              rekaman ini pernah ditandai. <a href="#batas">Lihat batasnya</a>.
+              Ini hasil asli SPOTTER pada rekaman ExamCheat V2 berdurasi {sample.seconds} detik yang memang berisi contekan. Cara membacanya: satu baris
+              adalah satu orang. Merah berarti saat itu orang tersebut perlu dicek, karena skornya {result.hysteresis.on_s} detik berturut-turut di atas
+              threshold {result.threshold.toFixed(2)}. Biru berarti normal. Model masih terlalu sering menandai orang di ruang yang belum pernah dilihatnya:{" "}
+              {flagged} dari {result.tracks.length} orang di rekaman ini pernah ditandai. <a href="#batas">Lihat batasannya</a>.
             </p>
           </div>
           <div className="bridge">
@@ -78,35 +78,35 @@ export default function Beranda() {
           <div className="section-head">
             <h2>Dari rekaman kelas ke skor per orang</h2>
             <p>
-              Dari setiap detik video diambil 30 frame. Model pose menemukan orang, pelacak menjaga nomornya tetap sama, lalu teacher menilai tiga
-              potongan gambar dari setiap orang. Contoh di bawah memakai orang #{person.id} pada detik {pipe.second}.
+              Setiap detik video diproses dalam tiga langkah, dari kiri ke kanan. Contoh di bawah memakai orang #{person.id} pada detik{" "}
+              {pipe.second}.
             </p>
           </div>
           <div className="pipeline">
             <div className="stage">
-              <h3>Deteksi dan lacak orang</h3>
+              <h3>Temukan setiap orang</h3>
               <div className="stage-visual">
-                <img src={pipe.pose} alt={`Frame detik ${pipe.second} dengan kotak dan kerangka pose setiap orang dari YOLO26m-pose`} width={1280} height={720} loading="lazy" />
+                <img src={pipe.pose} alt={`Frame detik ${pipe.second} dengan kotak dan pose skeleton setiap orang dari YOLO26m-pose`} width={1280} height={720} loading="lazy" />
               </div>
-              <p>YOLO26m-pose berjalan di 30 frame per detik. Pelacak Hungarian mencocokkan kotak dari frame ke frame, sehingga nomor orang tetap sama dari detik ke detik.</p>
+              <p>Model pose YOLO26m-pose mencari setiap orang di 30 frame per detik. Tracker Hungarian lalu mencocokkan kotak dari frame ke frame, jadi nomor setiap orang tetap sama dari detik ke detik.</p>
             </div>
             <div className="stage">
-              <h3>Tiga potongan per orang</h3>
+              <h3>Ambil tiga crop per orang</h3>
               <div className="stage-visual crops">
-                <img src={pipe.crops.body} alt={`Potongan badan orang #${person.id}, 192 px`} width={192} height={192} loading="lazy" />
-                <img src={pipe.crops.hands} alt={`Potongan tangan orang #${person.id}, 256 px`} width={256} height={256} loading="lazy" />
-                <img src={pipe.crops.head} alt={`Potongan kepala orang #${person.id}, 192 px`} width={192} height={192} loading="lazy" />
+                <img src={pipe.crops.body} alt={`Crop badan orang #${person.id}, 192 px`} width={192} height={192} loading="lazy" />
+                <img src={pipe.crops.hands} alt={`Crop tangan orang #${person.id}, 256 px`} width={256} height={256} loading="lazy" />
+                <img src={pipe.crops.head} alt={`Crop kepala orang #${person.id}, 192 px`} width={192} height={192} loading="lazy" />
               </div>
-              <p>Badan 192 px, tangan 256 px, kepala 192 px. Orang lain yang ikut masuk ke potongan diwarnai abu-abu agar skornya tidak tercampur dengan tetangga.</p>
+              <p>Dari setiap orang diambil crop badan (192 px), tangan (256 px), dan kepala (192 px). Orang lain yang ikut masuk ke crop diwarnai abu-abu, supaya skornya tidak tercampur dengan tetangga.</p>
             </div>
             <div className="stage">
-              <h3>Skor per detik dan tanda perlu dicek</h3>
+              <h3>Hitung skor setiap detik</h3>
               <div className="stage-visual chart">
                 <TrackTimeline track={person} seconds={result.video.seconds} thr={result.threshold} w={200} h={160} />
               </div>
               <p>
-                V-JEPA 2 ViT-L dengan 8 blok atas yang di-fine-tune memilih satu dari 9 perilaku. Orang ditandai setelah 2 detik di atas ambang dan
-                kembali normal setelah 3 detik di bawahnya.
+                Teacher model V-JEPA 2 ViT-L (8 blok teratasnya di-fine-tune) menilai ketiga crop, memilih satu dari 9 perilaku, dan memberi skor 0 sampai
+                1. Orang ditandai setelah skornya 2 detik di atas threshold, dan kembali normal setelah 3 detik di bawahnya.
               </p>
             </div>
           </div>
@@ -116,27 +116,27 @@ export default function Beranda() {
       <section id="batas" className="section alt">
         <div className="wrap limits">
           <div className="stack">
-            <h2 className="section-title">Yang belum bisa dijamin</h2>
+            <h2 className="section-title">Batasan yang perlu diketahui</h2>
             <p className="muted" style={{ fontSize: 16, maxWidth: "44ch" }}>
-              Angka dari pengujian tim di GPU RTX 5060 Ti. Baca hasil di monitoring bersama batas ini.
+              Angka dari pengujian tim di GPU RTX 5060 Ti. Ingat batasan ini saat membaca hasil di halaman monitoring.
             </p>
           </div>
           <dl>
             <div>
               <dt>54%</dt>
-              <dd>orang-detik di video kelas nyata ditandai teacher. Di ruang baru teacher <b>terlalu sering menuduh</b>; ambangnya perlu dikalibrasi dengan label per orang.</dd>
+              <dd>person-second di video kelas nyata ditandai oleh teacher model. Artinya, di ruang baru model <b>terlalu sering menandai orang</b>, dan threshold-nya perlu dikalibrasi ulang dengan label per orang.</dd>
             </div>
             <div>
               <dt className="num">0</dt>
-              <dd>label per orang di video kelas publik. Semua angka di video nyata baru mengukur <b>kemiripan dengan teacher</b>, belum kebenaran.</dd>
+              <dd>label per orang yang tersedia di video kelas publik. Jadi semua angka di video nyata baru mengukur <b>kemiripan dengan teacher model</b>, belum ketepatan yang sebenarnya.</dd>
             </div>
             <div>
               <dt className="num">5454 ms</dt>
-              <dd>waktu GPU opsi 1 per detik video untuk 16 orang di 720p. Student YOWOv3 hanya 64 sampai 67 ms, tetapi tertinggal <b>0.04 sampai 0.08 AUC</b> untuk orang besar.</dd>
+              <dd>waktu GPU option 1 untuk satu detik video berisi 16 orang di 720p. Student YOWOv3 hanya butuh 64 sampai 67 ms, tetapi AUC-nya <b>lebih rendah 0.04 sampai 0.08</b> untuk orang yang terlihat besar.</dd>
             </div>
             <div>
               <dt className="num">24%</dt>
-              <dd>orang di bawah 48 px yang ditemukan pose di adegan uji sintetis. Kamera CCTV sungguhan dengan orang kecil <b>belum teruji</b>.</dd>
+              <dd>recall pose untuk orang yang tingginya di bawah 48 px, diuji pada scene sintetis. Untuk kamera CCTV sungguhan yang orangnya kecil, hasilnya <b>belum diuji</b>.</dd>
             </div>
           </dl>
         </div>

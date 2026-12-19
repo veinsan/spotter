@@ -202,9 +202,9 @@ Monitoring follows a proctor's order of questions: who to check now, then the ro
 
 ```text
 +--------------------------------------------------------------------------+
-| Monitoring ruang ujian, one line on how to read it        [Unggah video] |
+| Monitoring ruang ujian, a summary of what to do           [Upload video] |
 | (upload panel, when open)                                                |
-| [Ruang V2] [Ruang V3] [Ruang V4] [Video unggahan]                        |
+| [Ruang V2] [Ruang V3] [Ruang V4] [Hasil upload]                          |
 +---------------------------------------------+----------------------------+
 | video with boxes, #id tags only             | Perlu dicek sekarang  n/m  |
 | name · detail; counts; review note          | crop  Orang #2  14 detik   |
@@ -228,9 +228,10 @@ Flat surfaces separated by hairlines, with no shadows. The 3D hall has real ligh
 - Person boxes on video (`VideoOverlay`): a 2 px light blue stroke, 3 px red once flagged, 4 px for the selected person, with a filled `#id` tag; no score, because numbers that change every second cannot be read while the video plays. Boxes follow the drawn picture inside the frame, so portrait and 4:3 uploads line up. In the hero (`RoomScene`) the tags keep `#id score`, since the illustration is about the score rising; the pipeline figure is rendered with scores too.
 - Perlu dicek list (`CheckList`): one row per person flagged at the current second, longest-flagged first so the order holds still, split by hairlines (never cards inside the panel). A row shows a 4:5 crop of the person from the frame on screen in a red frame, "Orang #id", the commonest cheat behavior of the flagged stretch (else "Skor curang tinggi"), and how long they have been flagged. A row selects the person. A rule line under the list explains when people join and leave it.
 - History rows (`PersonStrips`): one row per person over the whole recording, most flagged first: red where flagged, light blue where seen, empty where out of view, and the flagged total on the right. A legend sits above, seconds below, and a navy line marks the current second on monitoring. On monitoring a row is a button that selects the person.
-- The timeline (`TrackTimeline`): one bar per second, height P(cheat), red while flagged, dashed threshold line labeled "ambang 0.32" to its right, an amber band behind the current second, tick labels at least 24 px apart; clicking a second seeks the video on monitoring.
+- The timeline (`TrackTimeline`): one bar per second, height P(cheat), red while flagged, dashed threshold line labeled "threshold 0.32" to its right, an amber band behind the current second, tick labels at least 24 px apart; clicking a second seeks the video on monitoring.
 - Recording tabs: one button per sample and one for the processed upload; `aria-pressed` marks the open one.
-- Summary under the video: name and detail, then "n orang terpantau, m pernah ditandai, s detik" as plain text.
+- Summary under the video: name and detail, a legend for the box colors and the number on each box, then the counts as one plain sentence.
+- Panel subtitles: one line under every panel title on what the panel shows and how to read it.
 - Upload panel (`UploadPanel`): server status (no link, unreachable, or ready with its host), then file, access code, and model when more than one is installed; size and length are checked in the browser against the server's limits before the upload; while a job runs it shows the stage, a progress bar, and the time left from the pace of the finished seconds.
 - The review note "Sistem hanya menandai. Keputusan akhir tetap di tangan pengawas." sits under every result and in the footer.
 - Logo (`LogoMark` in `web/components/Icons.tsx`, the same drawing in `web/public/icon.svg`): a white CCTV camera on a wall arm inside a 30 px navy tile with an 8 px radius, its lens amber, beside the SPOTTER wordmark. Drawn for SPOTTER on 2026-12-20 after the owner asked for a CCTV mark in the tile style of SafeTrip; it replaced the Figma AI viewfinder mark. The arrow is a 1.5 px line.
@@ -246,5 +247,5 @@ Content is visible on load; nothing enters or animates on scroll. The 3D hall lo
 - **Don't** put a kicker or eyebrow above a heading, number sections, or line up same-size icon cards as a page structure.
 - **Don't** use colors outside the palette, gradients on surfaces, gradient text, glows, blur or glass, emoji, card shadows, dots that are not a live status, or effects that follow the cursor.
 - **Do** give every control outside running text a 44 px tap target (history rows grow to 44 px on touch screens).
-- **Do** write UI text the way a proctor talks: plain verbs and nouns, no "X, bukan Y" contrasts or balanced slogans, no model jargon outside the pipeline section.
+- **Do** write UI text as if teaching someone new, in the tone of dsco-beige.vercel.app that the owner pointed to: a summary sentence that says what SPOTTER read and what to do next, a one-line subtitle under every panel title, legends for colors, plain Indonesian verbs, and technical terms kept in English (threshold, tracker, crop, frame, person-second, option 1, upload) instead of forced translations such as "ambang" or "pelacak". No "X, bukan Y" contrasts or balanced slogans.
 - **Don't** caption pictures; the ExamCheat, YOLO26, and V-JEPA 2 credits live in one footer line.

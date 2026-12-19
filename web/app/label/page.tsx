@@ -50,7 +50,7 @@ export default function Label() {
 
   const add = () => {
     const max = (result?.video.seconds ?? 1) - 1;
-    if (track === null || !labeler.trim()) return setError("Pilih jejak dan isi nama pelabel.");
+    if (track === null || !labeler.trim()) return setError("Pilih track dan isi nama pelabel.");
     if (startS < 0 || endS < startS || endS > max) return setError(`Rentang detik harus 0 sampai ${max}, mulai tidak lebih dari selesai.`);
     localStorage.setItem("spotter-labeler", labeler.trim());
     save([...ranges, { id: crypto.randomUUID(), track, start: startS, end: endS, label: cheat ? 1 : 0, behavior: cheat ? behavior : "normal", labeler: labeler.trim() }]);
@@ -65,14 +65,14 @@ export default function Label() {
       <div className="stack">
         <h1>Label per orang</h1>
         <p className="muted">
-          Pilih nomor jejak, tandai detik mulai dan selesai, lalu pilih label dan perilaku. Kotak dan nomor jejak berasal dari hasil opsi 1.
+          Pilih nomor track, isi detik mulai dan selesai, lalu pilih label dan perilakunya. Kotak dan nomor track berasal dari hasil option 1.
         </p>
       </div>
 
       <section className="card stack">
         <div className="row">
           <label className="field">Video kelas<input type="file" accept="video/*" onChange={(e) => openVideo(e.target.files?.[0] ?? null)} /></label>
-          <label className="field">Hasil JSON opsi 1<input type="file" accept="application/json" onChange={(e) => openResult(e.target.files?.[0] ?? null)} /></label>
+          <label className="field">Hasil JSON option 1<input type="file" accept="application/json" onChange={(e) => openResult(e.target.files?.[0] ?? null)} /></label>
           <label className="field">Pelabel<input value={labeler} onChange={(e) => setLabeler(e.target.value)} /></label>
         </div>
         <details>
@@ -80,7 +80,7 @@ export default function Label() {
           <ul className="muted" style={{ paddingLeft: 18, marginTop: 8 }}>
             <li>&quot;Lihat bawah meja&quot; dihitung sejak kepala mulai menunduk sebagai bagian dari gerakan itu.</li>
             <li>Tangan di bawah meja tanpa aktivitas menyontek bukan curang.</li>
-            <li>Dua pelabel mengerjakan 20% data yang sama untuk menghitung kappa Cohen (python -m ml kappa).</li>
+            <li>Dua pelabel mengerjakan 20% data yang sama untuk menghitung Cohen's kappa (python -m ml kappa).</li>
           </ul>
         </details>
       </section>
@@ -94,7 +94,7 @@ export default function Label() {
               {error && <p className="error">{error}</p>}
               <div className="row">
                 <label className="field">
-                  Jejak
+                  Track
                   <select value={track ?? ""} onChange={(e) => setTrack(Number(e.target.value))}>
                     {result?.tracks.map((t) => <option key={t.id} value={t.id}>#{t.id}</option>)}
                   </select>
@@ -118,7 +118,7 @@ export default function Label() {
             <section className="card stack">
               <h2>Rentang tersimpan</h2>
               <table>
-                <thead><tr><th>Jejak</th><th>Detik</th><th>Label</th><th>Pelabel</th><th /></tr></thead>
+                <thead><tr><th>Track</th><th>Detik</th><th>Label</th><th>Pelabel</th><th /></tr></thead>
                 <tbody>
                   {ranges.map((r) => (
                     <tr key={r.id}>

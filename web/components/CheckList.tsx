@@ -60,6 +60,7 @@ export default function CheckList({ checks, result, second, seen, selected, onSe
         <h2 id="h-cek">Perlu dicek sekarang</h2>
         <span className={`checks-count num${checks.length ? " flag" : ""}`}>{checks.length} dari {seen} orang</span>
       </div>
+      <p className="panel-sub">Urutannya dari yang paling lama ditandai, jadi cek orang paling atas lebih dulu. Klik satu orang untuk menyorot kotaknya di video.</p>
       <div className="check-slots" style={{ "--rows": rows } as CSSProperties}>
         {checks.length ? (
           <ol className="check-list">
@@ -69,20 +70,20 @@ export default function CheckList({ checks, result, second, seen, selected, onSe
                   <Crop videoRef={videoRef} box={c.entry.box} result={result} tick={`${second}:${frame}`} />
                   <span className="check-who">
                     <b>Orang #{c.track.id}</b>
-                    <span>{c.behavior ? BEHAVIOR_ID[c.behavior] ?? c.behavior : "Skor curang tinggi"}</span>
+                    <span>{c.behavior ? BEHAVIOR_ID[c.behavior] ?? c.behavior : "Skor tinggi, jenis gerakannya belum jelas"}</span>
                   </span>
-                  <span className="check-time num">{c.seconds} detik</span>
+                  <span className="check-time num"><small>ditandai</small>{c.seconds} detik</span>
                 </button>
               </li>
             ))}
           </ol>
         ) : (
-          <p className="checks-empty">Tidak ada yang perlu dicek pada detik ini.</p>
+          <p className="checks-empty">Belum ada yang perlu dicek pada detik ini. Semua orang yang terlihat masih normal.</p>
         )}
       </div>
       <p className="muted checks-rule">
-        Orang masuk daftar setelah skornya {result.hysteresis.on_s} detik berturut-turut di atas {result.threshold.toFixed(2)}, dan keluar setelah{" "}
-        {result.hysteresis.off_s} detik di bawahnya. Angka di kanan menunjukkan berapa lama orang itu sudah ditandai.
+        SPOTTER memberi setiap orang skor 0 sampai 1 setiap detik. Orang masuk daftar ini kalau skornya {result.hysteresis.on_s} detik berturut-turut
+        di atas threshold {result.threshold.toFixed(2)}, dan keluar lagi setelah {result.hysteresis.off_s} detik di bawahnya.
       </p>
     </section>
   );

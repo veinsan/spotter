@@ -11,9 +11,9 @@ export default function Nav() {
     <nav className="topnav" aria-label="Utama">
       {home ? (
         <>
-          <a href="#skor" className="hide-sm">Skor per orang</a>
+          <a href="#skor" className="hide-sm">Contoh hasil</a>
           <a href="#cara-kerja" className="hide-sm">Cara kerja</a>
-          <a href="#batas" className="hide-sm">Batas</a>
+          <a href="#batas" className="hide-sm">Batasan</a>
         </>
       ) : (
         <Link href="/" className="hide-sm">Beranda</Link>

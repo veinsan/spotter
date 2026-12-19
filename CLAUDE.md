@@ -66,7 +66,7 @@ data/                         # Datasets, untracked
 - Each backend has `name`, `reset()`, and `__call__(frames) -> list[PersonSecond]`; `pipeline.analyze` handles timing, hysteresis, and the result shape.
 - Use type hints on public Python functions and TypeScript strict mode. `web/lib/api.ts` mirrors `pipeline.build_result`; change both together.
 - Every new branch, parser, or metric gets a pytest test that runs on CPU without real weights or competition data.
-- Write UI text in Bahasa Indonesia. Write code, comments, and project documents in English. Reply to the team in Bahasa Indonesia.
+- Write UI text in plain Bahasa Indonesia that teaches a newcomer: say what each panel shows and what to do next. Keep technical terms in English (threshold, tracker, crop, frame, person-second, option 1, upload) instead of forced translations. Write code, comments, and project documents in English. Reply to the team in Bahasa Indonesia.
 - Write decimals with a point (0.32).
 - When a request is ambiguous, ask what it means before writing code.
 

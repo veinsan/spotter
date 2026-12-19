@@ -23,10 +23,10 @@ export default function PersonStrips({ result, current, selected, onSelect }: Pr
   const ticks = Array.from({ length: Math.floor((n - 1) / 5) + 1 }, (_, i) => i * 5);
   return (
     <div className="strips" style={current === undefined ? undefined : ({ "--now": (current + 0.5) / n } as CSSProperties)}>
-      <ul className="strips-legend" aria-label="Keterangan warna">
+      <ul className="legend" aria-label="Arti warna">
         <li><i className="on" />Perlu dicek</li>
         <li><i className="seen" />Normal</li>
-        <li><i />Tidak terlihat</li>
+        <li><i />Tidak terlihat di video</li>
       </ul>
       <div className="strips-rows" role="list" aria-label="Detik saat setiap orang ditandai">
         {tracks.map((tr) => {

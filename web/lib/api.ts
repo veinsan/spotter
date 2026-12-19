@@ -59,7 +59,7 @@ export function analysisServer(): string | null {
 /** What failed and what to do next, by API status code (api/main.py). */
 const ERRORS: Record<number, string> = {
   401: "Kode akses salah. Minta kode yang benar ke Tim KOICA.",
-  404: "Hasil analisis tidak ditemukan atau sudah dihapus setelah 1 jam. Unggah ulang videonya.",
+  404: "Hasil analisis tidak ditemukan atau sudah dihapus setelah 1 jam. Upload ulang videonya.",
   413: "Video lebih besar dari batas server. Potong atau kompres videonya dulu.",
   415: "Berkas ini tidak bisa dibaca sebagai video. Pakai MP4, MOV, WebM, AVI, atau MKV.",
   422: "Durasi video di luar batas server. Potong videonya dulu.",

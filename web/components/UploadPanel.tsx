@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { analysisServer, createJob, getJob, health, type Health, type Result } from "@/lib/api";
 
 const BACKENDS: Record<string, string> = {
-  option1: "Opsi 1: pose + teacher per orang",
-  hybrid: "Hibrida: YOWO + teacher untuk orang besar",
-  yowo: "YOWOv3: satu tahap, lebih cepat",
+  option1: "Option 1: pose + teacher per orang, paling teliti",
+  hybrid: "Hybrid: YOWOv3, lalu teacher untuk orang yang terlihat besar",
+  yowo: "YOWOv3: satu tahap, paling cepat",
 };
 
 const mb = (bytes: number) => (bytes / 1048576).toFixed(1);
@@ -66,7 +66,7 @@ export default function UploadPanel({ onResult }: { onResult: (result: Result, v
     }
     sessionStorage.setItem("spotter-code", code);
     setPct(0);
-    setStage(`Mengunggah video (${mb(file.size)} MB)`);
+    setStage(`Mengupload video (${mb(file.size)} MB)`);
     try {
       const { job_id } = await createJob(server, file, backend, code);
       const url = URL.createObjectURL(file);
@@ -95,7 +95,7 @@ export default function UploadPanel({ onResult }: { onResult: (result: Result, v
             const pace = last.done > first.done ? (last.at - first.at) / (last.done - first.done) : 0;
             const leftMs = (total - done) * pace - (now - last.at);
             const eta = !pace ? "" : leftMs < 60000 ? ", kurang dari 1 menit lagi" : `, sekitar ${Math.ceil(leftMs / 60000)} menit lagi`;
-            setStage(`Memproses detik ${done} dari ${total}${eta}`);
+            setStage(`Menganalisis detik ${done} dari ${total}${eta}`);
           }
           setTimeout(poll, 1000);
         } catch (err) {
@@ -111,26 +111,26 @@ export default function UploadPanel({ onResult }: { onResult: (result: Result, v
   };
 
   return (
-    <section className="panel upload" aria-labelledby="h-unggah">
+    <section className="panel upload" aria-labelledby="h-upload">
       <div className="panel-head">
-        <h2 id="h-unggah">Unggah video kelas</h2>
+        <h2 id="h-upload">Upload video kelas</h2>
         {server && info && <span className="muted">Server siap: {new URL(server).host}</span>}
       </div>
       {server === null && (
         <p className="upload-note">
-          Analisis video berjalan di PC GPU Tim KOICA. Saat sesi demo, tim membagikan tautan server dan kode akses. Buka tautan itu, lalu unggah
-          video di sini.
+          Video baru dianalisis di PC GPU milik Tim KOICA, dan PC itu hanya menyala saat sesi demo. Saat demo, tim membagikan link server dan kode
+          akses. Buka link itu, lalu upload video di sini.
         </p>
       )}
       {server && down && (
-        <p className="error">Server analisis tidak bisa dihubungi. PC GPU tim mungkin sedang mati. Minta tautan yang baru ke Tim KOICA.</p>
+        <p className="error">Server tidak bisa dihubungi. Mungkin PC GPU tim sedang mati. Minta link yang baru ke Tim KOICA.</p>
       )}
-      {server && !info && !down && <p className="muted">Menghubungi server analisis</p>}
+      {server && !info && !down && <p className="muted">Menghubungi server</p>}
       {info && !models.length && <p className="error">Server belum punya bobot model. Kabari Tim KOICA.</p>}
       {info && models.length > 0 && (
         <form className="upload-form" onSubmit={start}>
           <label className="field">
-            Video
+            Pilih video
             <input type="file" accept="video/*,.avi,.mkv" disabled={!!stage} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           </label>
           {models.length > 1 && (
@@ -142,12 +142,13 @@ export default function UploadPanel({ onResult }: { onResult: (result: Result, v
             </label>
           )}
           <label className="field">
-            Kode akses
+            Kode akses dari tim
             <input type="password" value={code} disabled={!!stage} onChange={(e) => setCode(e.target.value)} autoComplete="off" />
           </label>
-          <button className="btn" disabled={!file || !code || !!stage}>Analisis video</button>
+          <button className="btn" disabled={!file || !code || !!stage}>Mulai analisis</button>
           <p className="hint">
-            Video {info.limits.min_seconds} sampai {info.limits.max_seconds} detik, paling besar {info.limits.max_mb} MB. Hasilnya tampil di halaman ini.
+            Pakai video {info.limits.min_seconds} sampai {info.limits.max_seconds} detik, paling besar {info.limits.max_mb} MB. Setelah selesai, hasilnya
+            langsung tampil di halaman ini.
           </p>
         </form>
       )}

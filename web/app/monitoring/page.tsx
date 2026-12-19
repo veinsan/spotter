@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CheckList from "@/components/CheckList";
 import PersonStrips from "@/components/PersonStrips";
-import TrackTimeline from "@/components/TrackTimeline";
+import TrackTimeline, { GUTTER } from "@/components/TrackTimeline";
 import UploadPanel from "@/components/UploadPanel";
 import VideoOverlay from "@/components/VideoOverlay";
 import { at, BEHAVIOR_ID, checkList, fmt, type Result } from "@/lib/api";
@@ -74,7 +74,7 @@ export default function Monitoring() {
   }, [open]);
 
   const onUploaded = (result: Result, video: string, name: string) => {
-    const rec = { id: `unggahan-${Date.now()}`, name: "Video unggahan", detail: name, video, result };
+    const rec = { id: `upload-${Date.now()}`, name: "Hasil upload", detail: name, video, result };
     setUploaded((prev) => {
       if (prev) URL.revokeObjectURL(prev.video);
       return rec;
@@ -100,16 +100,17 @@ export default function Monitoring() {
         <div>
           <h1>Monitoring ruang ujian</h1>
           <p>
-            Daftar Perlu dicek berisi orang yang skornya tinggi saat ini, mulai dari yang paling lama ditandai. Pilih salah satu untuk menyorot
-            kotaknya di video.
+            {active && result
+              ? `SPOTTER memantau ${result.tracks.length} orang di ${active.name}. Kalau gerakan seseorang mirip orang menyontek selama ${result.hysteresis.on_s} detik berturut-turut, nomornya masuk daftar Perlu dicek. Cek orang paling atas di daftar itu lebih dulu.`
+              : "SPOTTER menunjukkan orang mana di video yang perlu dicek pengawas lebih dulu."}
           </p>
         </div>
-        <button type="button" className="btn btn-secondary" aria-expanded={uploadOpen} aria-controls="unggah" onClick={() => setUploadOpen((o) => !o)}>
-          {uploadOpen ? "Tutup panel unggah" : "Unggah video"}
+        <button type="button" className="btn btn-secondary" aria-expanded={uploadOpen} aria-controls="upload" onClick={() => setUploadOpen((o) => !o)}>
+          {uploadOpen ? "Tutup upload" : "Upload video"}
         </button>
       </div>
 
-      <div id="unggah" className="mon-upload" hidden={!uploadOpen}>
+      <div id="upload" className="mon-upload" hidden={!uploadOpen}>
         <UploadPanel onResult={onUploaded} />
       </div>
 
@@ -142,8 +143,13 @@ export default function Monitoring() {
               <p>
                 <b>{active.name}</b> · {active.detail}
               </p>
+              <ul className="legend" aria-label="Arti warna kotak di video">
+                <li><i className="on" />Kotak merah: perlu dicek</li>
+                <li><i className="seen" />Kotak biru: normal</li>
+                <li>Angka di atas kotak adalah nomor orang</li>
+              </ul>
               <p className="muted num">
-                {result.tracks.length} orang terpantau, {everFlagged} pernah ditandai, {result.video.seconds} detik.
+                {result.tracks.length} orang terpantau. {everFlagged} di antaranya pernah ditandai selama video {result.video.seconds} detik ini.
               </p>
               <p className="review-note">Sistem hanya menandai. Keputusan akhir tetap di tangan pengawas.</p>
             </div>
@@ -152,15 +158,15 @@ export default function Monitoring() {
             <section className="panel o-history" aria-labelledby="h-riwayat">
               <div className="panel-head">
                 <h2 id="h-riwayat">Riwayat per orang</h2>
-                <span className="muted">Pilih baris untuk melihat skor per detik</span>
               </div>
+              <p className="panel-sub">Kapan setiap orang ditandai sepanjang video. Klik satu baris untuk melihat skor orang itu per detik.</p>
               <PersonStrips result={result} current={second} selected={selected} onSelect={setSelected} />
             </section>
           )}
           {active && result && chosen && (
             <section className="panel o-person" aria-labelledby="h-orang">
               <div className="panel-head">
-                <h2 id="h-orang">Orang #{chosen.id}</h2>
+                <h2 id="h-orang">Skor orang #{chosen.id} per detik</h2>
                 <span className="muted num">
                   Detik {second}:{" "}
                   {chosenNow
@@ -168,14 +174,18 @@ export default function Monitoring() {
                     : "tidak terlihat"}
                 </span>
               </div>
+              <p className="panel-sub">
+                Tinggi batang adalah skor dari 0 sampai 1: makin tinggi, makin mirip orang menyontek. Garis putus-putus adalah threshold{" "}
+                {result.threshold.toFixed(2)}. Batang merah berarti saat itu orang ini ditandai.
+              </p>
               <div ref={lineRef}>
                 <TrackTimeline track={chosen} seconds={result.video.seconds} thr={result.threshold} current={second} onSeek={seek}
-                  w={Math.max(200, lineWidth - 92)} h={lineWidth < 500 ? 96 : 120} />
+                  w={Math.max(200, lineWidth - GUTTER)} h={lineWidth < 500 ? 96 : 120} />
               </div>
               <p className="muted">
-                Klik sebuah batang untuk memutar detik itu.{" "}
+                Klik sebuah batang untuk memutar video di detik itu.{" "}
                 <button type="button" className="link" onClick={() => download(`spotter-${active.id}.json`, JSON.stringify(result), "application/json")}>
-                  Unduh hasil JSON
+                  Unduh hasil (JSON)
                 </button>
               </p>
             </section>
