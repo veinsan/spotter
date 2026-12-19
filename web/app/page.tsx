@@ -10,7 +10,6 @@ import type { Result } from "@/lib/api";
 import type { Sample } from "@/lib/samples";
 
 // Sources of every number on this page (release-check step 5):
-//   0.954 AUC                 handoff.md section 4.1, teacher on single-person video of unseen participants
 //   54% person-seconds        handoff.md section 4.5
 //   5454 ms and 64 to 67 ms   handoff.md section 4.4, 720p with 16 people, RTX 5060 Ti
 //   0.04 to 0.08 AUC          handoff.md section 6, item 4
@@ -38,16 +37,13 @@ export default function Beranda() {
         <div>
           <h1>Asisten pengawas untuk video ruang ujian</h1>
           <p className="lead">
-            SPOTTER memberi setiap peserta di video kelas sebuah kotak, nomor, dan skor curang untuk setiap detik. Sistem menandai siapa yang perlu
-            dicek, pengawas yang memutuskan.
+            SPOTTER memberi setiap peserta di video kelas sebuah kotak, nomor, dan skor curang untuk setiap detik, lalu menunjukkan siapa yang perlu
+            dicek pengawas lebih dulu.
           </p>
           <div className="actions">
             <Link href="/monitoring" className="btn">Buka monitoring <IconArrow /></Link>
             <a href="#cara-kerja" className="btn btn-secondary">Lihat cara kerja</a>
           </div>
-          <p className="fact">
-            Teacher V-JEPA 2 mencapai <b>AUC 0.954</b> pada video satu orang dari peserta yang tidak pernah dilihat saat latih.
-          </p>
         </div>
         <RoomScene fallback={sample.poster} />
       </section>
@@ -55,12 +51,12 @@ export default function Beranda() {
       <section id="skor" className="section alt">
         <div className="wrap">
           <div className="section-head">
-            <h2>Satu baris untuk setiap orang di ruangan</h2>
+            <h2>Kapan setiap orang ditandai</h2>
             <p>
-              Keluaran asli opsi 1 pada rekaman ExamCheat V2 yang berlabel contekan, {sample.seconds} detik. Satu sel satu detik: makin pekat makin
-              tinggi skornya, merah berarti orang itu sudah 2 detik berturut di atas ambang {result.threshold.toFixed(2)}; skor tinggi yang hanya
-              sebentar tetap biru. {flagged} dari {result.tracks.length} orang ditandai: di ruang baru teacher terlalu sering menuduh, lihat{" "}
-              <a href="#batas">batasnya</a>.
+              Hasil asli SPOTTER pada rekaman ExamCheat V2 yang berlabel contekan, {sample.seconds} detik. Satu baris untuk satu orang. Bagian merah
+              adalah detik saat orang itu perlu dicek, yaitu setelah skornya {result.hysteresis.on_s} detik berturut-turut di atas ambang{" "}
+              {result.threshold.toFixed(2)}. Di ruang baru, teacher terlalu sering menandai orang: {flagged} dari {result.tracks.length} orang di
+              rekaman ini pernah ditandai. <a href="#batas">Lihat batasnya</a>.
             </p>
           </div>
           <div className="bridge">
@@ -68,7 +64,7 @@ export default function Beranda() {
               <img src={pipe.frame} alt={`Satu frame ${sample.name} dengan kotak dan skor setiap peserta`} width={1280} height={720} loading="lazy" />
             </Link>
             <div className="stack">
-              <PersonStrips result={result} mode="calm" />
+              <PersonStrips result={result} />
               <div className="row" style={{ marginTop: 16 }}>
                 <Link href={`/monitoring?ruang=${sample.id}`} className="btn btn-secondary">Putar rekaman ini <IconArrow /></Link>
               </div>
@@ -82,30 +78,32 @@ export default function Beranda() {
           <div className="section-head">
             <h2>Dari rekaman kelas ke skor per orang</h2>
             <p>
-              Setiap detik video diambil 30 frame. Pose mencari orang, pelacak menjaga nomornya, lalu teacher menilai tiga potongan dari setiap
-              orang. Contoh di bawah: orang #{person.id} pada detik {pipe.second}.
+              Dari setiap detik video diambil 30 frame. Model pose menemukan orang, pelacak menjaga nomornya tetap sama, lalu teacher menilai tiga
+              potongan gambar dari setiap orang. Contoh di bawah memakai orang #{person.id} pada detik {pipe.second}.
             </p>
           </div>
           <div className="pipeline">
             <div className="stage">
               <h3>Deteksi dan lacak orang</h3>
-              <div className="frame">
+              <div className="stage-visual">
                 <img src={pipe.pose} alt={`Frame detik ${pipe.second} dengan kotak dan kerangka pose setiap orang dari YOLO26m-pose`} width={1280} height={720} loading="lazy" />
               </div>
-              <p>YOLO26m-pose di 30 frame per detik. Pelacak Hungarian mencocokkan kotak antar frame, jadi nomor orang tetap sama dari detik ke detik.</p>
+              <p>YOLO26m-pose berjalan di 30 frame per detik. Pelacak Hungarian mencocokkan kotak dari frame ke frame, sehingga nomor orang tetap sama dari detik ke detik.</p>
             </div>
             <div className="stage">
               <h3>Tiga potongan per orang</h3>
-              <div className="crops">
+              <div className="stage-visual crops">
                 <img src={pipe.crops.body} alt={`Potongan badan orang #${person.id}, 192 px`} width={192} height={192} loading="lazy" />
                 <img src={pipe.crops.hands} alt={`Potongan tangan orang #${person.id}, 256 px`} width={256} height={256} loading="lazy" />
                 <img src={pipe.crops.head} alt={`Potongan kepala orang #${person.id}, 192 px`} width={192} height={192} loading="lazy" />
               </div>
-              <p>Badan 192 px, tangan 256 px, kepala 192 px. Orang lain yang masuk ke dalam potongan diwarnai abu-abu, supaya skor tidak tercampur dengan tetangga.</p>
+              <p>Badan 192 px, tangan 256 px, kepala 192 px. Orang lain yang ikut masuk ke potongan diwarnai abu-abu agar skornya tidak tercampur dengan tetangga.</p>
             </div>
             <div className="stage">
-              <h3>Skor tiap detik, ditandai dengan tenang</h3>
-              <TrackTimeline track={person} seconds={result.video.seconds} thr={result.threshold} mode="calm" w={270} h={120} />
+              <h3>Skor per detik dan tanda perlu dicek</h3>
+              <div className="stage-visual chart">
+                <TrackTimeline track={person} seconds={result.video.seconds} thr={result.threshold} w={200} h={160} />
+              </div>
               <p>
                 V-JEPA 2 ViT-L dengan 8 blok atas yang di-fine-tune memilih satu dari 9 perilaku. Orang ditandai setelah 2 detik di atas ambang dan
                 kembali normal setelah 3 detik di bawahnya.

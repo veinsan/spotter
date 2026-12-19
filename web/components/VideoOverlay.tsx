@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { at, fmt, type Result } from "@/lib/api";
+import { at, type Result } from "@/lib/api";
 
 type Props = {
   src: string;
   result: Result | null;
-  mode: "raw" | "calm" | "ids";
+  mode: "calm" | "ids";
   selected: number | null;
   onSecond?: (t: number) => void;
   videoRef?: React.RefObject<HTMLVideoElement | null>;
@@ -48,19 +48,23 @@ export default function VideoOverlay({ src, result, mode, selected, onSecond, vi
         onSecond?.(t);
       }
       if (!result) return;
-      const s = w / result.video.width;
+      // the video keeps its aspect inside the frame (object-fit: contain), so boxes follow the drawn picture, not the frame
+      const s = Math.min(w / result.video.width, h / result.video.height);
+      const ox = (w - result.video.width * s) / 2;
+      const oy = (h - result.video.height * s) / 2;
       g.font = "600 12px Poppins, sans-serif";
       for (const tr of result.tracks) {
         const e = at(tr, t);
         if (!e) continue;
-        const on = mode === "calm" ? e.calm : e.flag;
+        const on = mode === "calm" && e.calm;
         const col = mode === "ids" ? colors.ids : on ? colors.flag : colors.normal;
-        const [x1, y1, x2, y2] = e.box.map((z) => z * s);
+        const [x1, x2] = [e.box[0] * s + ox, e.box[2] * s + ox];
+        const [y1, y2] = [e.box[1] * s + oy, e.box[3] * s + oy];
         g.strokeStyle = col;
-        g.lineWidth = tr.id === selected ? 4 : 2;
+        g.lineWidth = tr.id === selected ? 4 : on ? 3 : 2;
         g.strokeRect(x1, y1, x2 - x1, y2 - y1);
-        // on a narrow video the scores collide, so only the track number is drawn there
-        const label = mode === "ids" || w < 600 ? `#${tr.id}` : `#${tr.id} ${fmt(e.p)}`;
+        // the number only: scores that change every second are hard to follow while the video plays
+        const label = `#${tr.id}`;
         const tw = g.measureText(label).width + 8;
         g.fillStyle = col === colors.flag ? colors.flagTag : col;
         g.fillRect(x1, Math.max(0, y1 - 18), tw, 18);

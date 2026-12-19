@@ -45,28 +45,30 @@ The organizer allows a demo web app in the final presentation as added value out
 ## 4. User Stories
 
 1. As a judge, I want to upload a classroom video so that I can see a score for every person in it.
-   - **Acceptance criteria:** An MP4, MOV, WebM, AVI, or MKV file of 1 to 60 seconds and at most 300 MB returns, for every tracked person and second, a box, a track number, P(cheat), the threshold, and the most likely behavior. A file outside these limits gets a message and starts no job.
+   - **Acceptance criteria:** An MP4, MOV, WebM, AVI, or MKV file within the server's limits (1 to 60 seconds; at most 300 MB, or 95 MB through the GPU PC's Cloudflare tunnel) returns, for every tracked person and second, a box, a track number, P(cheat), the threshold, and the most likely behavior. The page checks size and length before uploading; a file outside the limits gets a message and starts no job.
 2. As a judge, I want a calm display so that a single noisy second does not look like an accusation.
-   - **Acceptance criteria:** With "Tampilan tenang" on, a person turns flagged after 2 consecutive seconds at or above the threshold and back to normal after 3 consecutive seconds below it. The raw scores stay visible.
+   - **Acceptance criteria:** A person turns flagged after 2 consecutive seconds at or above the threshold and back to normal after 3 consecutive seconds below it. Monitoring shows only this calm status (the "Tampilan tenang" switch was removed on 2026-12-19, because reviewers could not tell the two modes apart); the raw score of every second stays in the selected person's timeline.
 3. As a judge, I want to pick the backend so that I can compare accuracy and cost.
-   - **Acceptance criteria:** The upload panel on `/monitoring` offers option 1, hybrid, and YOWOv3 when their weights are installed. The panel appears only when the site is built with `NEXT_PUBLIC_API_URL`.
+   - **Acceptance criteria:** The "Unggah video" button is always on `/monitoring`. Its panel connects to the server in a `?server=` link printed by `scripts/serve-gpu.ps1` on the team's GPU PC (a Cloudflare quick tunnel, kept in the browser for later visits) or to the build's `NEXT_PUBLIC_API_URL`, says so when no server is reachable, and offers option 1, hybrid, and YOWOv3 when their weights are installed.
 4. As a presenter, I want the demo to work without the API so that a network problem does not stop the presentation.
    - **Acceptance criteria:** `/monitoring` plays the sample clips listed in `web/public/samples/index.json` with their results from `python -m ml run`, with no server.
 5. As a labeler, I want to mark cheating ranges per track number so that real classroom video gets per-person labels without drawing boxes.
    - **Acceptance criteria:** The Label page plays a video with option 1 boxes and track numbers, takes a track, a start and end second, a label, a behavior, and a labeler name, keeps the ranges across a page reload, and exports one CSV row per second in the format `video,track,second,label,behavior,labeler`.
 6. As a team member, I want per-person metrics, kappa, and calibration from the CSV files so that every slide number comes from a script.
    - **Acceptance criteria:** `python -m ml eval`, `kappa`, `calibrate`, `compare`, and `summary` write JSON files with the numbers.
+7. As a proctor watching a room, I want to see first whom to check now so that I look at the right person before anything else.
+   - **Acceptance criteria:** Monitoring lists the people flagged at the current second before the room overview and the history, longest-flagged first so the order holds still while they stay flagged. Each row has a crop of the person from the frame on screen, their track number, the commonest cheat behavior of the flagged stretch, and how long they have been flagged; choosing a row highlights their box in the video. Added on 2026-12-19 from a reviewer's feedback.
 
 ## 5. Functional Requirements
 
 - **FR-01:** The web app has a landing page (`/`) that leads to one monitoring page (`/monitoring`), as in SafeTrip; the team's labeling page (`/label`) is not linked.
-- **FR-02:** The landing page shows what SPOTTER does, a 3D exam hall with the calm display, real per-person scores of one sample, the pipeline with real crops, and the known limits, each number with its source in `handoff.md`.
+- **FR-02:** The landing page shows what SPOTTER does, a 3D exam hall with the calm display, when each person of one sample was flagged, the pipeline with real crops in three frames of one size, and the known limits, each number with its source in `handoff.md`.
 - **FR-03:** The API resamples any frame rate to 30 frames per second, applies MOV rotation, and drops a trailing part shorter than one second.
 - **FR-04:** Option 1 runs YOLO26m-pose (optionally on enlarged input or 20%-overlap tiles), tracks people, and scores each person present in at least 10 frames of a second with the teacher, other people's boxes painted gray.
 - **FR-05:** The YOWOv3 backend scores every person from one pass over 16 frames per second.
 - **FR-06:** The hybrid backend takes boxes from YOWOv3, sends people at least 96 px tall to the teacher, and keeps the YOWOv3 score for smaller people.
 - **FR-07:** Each result holds, per track and second: box, P(cheat), raw flag, calm status, top behavior, and score source.
-- **FR-08:** The monitoring page draws the boxes over the playing video, shows one score row per person, lists the people at the current second by score, and shows the selected person's per-second timeline with the threshold line.
+- **FR-08:** The monitoring page lists the people to check now first (story 7), then the playing video with boxes and a summary, then the history: one row per person with their flagged seconds over the recording, and the selected person's per-second timeline with the threshold line.
 - **FR-09:** The API refuses jobs without the access code and reports which backends have their weights installed.
 - **FR-10:** The Label page exports per-second label rows and stores unfinished work in the browser.
 - **FR-11:** `ml` evaluates predictions against labels, matching boxes by Hungarian IoU of at least 0.5 for models that detect people themselves.

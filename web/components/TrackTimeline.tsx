@@ -1,19 +1,19 @@
 import { at, type Track } from "@/lib/api";
 
-type Props = { track: Track; seconds: number; thr: number; mode: "raw" | "calm"; current?: number; onSeek?: (t: number) => void; w?: number; h?: number };
+type Props = { track: Track; seconds: number; thr: number; current?: number; onSeek?: (t: number) => void; w?: number; h?: number };
 
-/** One bar per second, height P(cheat), with the threshold line. */
-export default function TrackTimeline({ track, seconds, thr, mode, current, onSeek, w = 600, h = 80 }: Props) {
+/** One bar per second, height P(cheat), red while the person is flagged, with the threshold line. */
+export default function TrackTimeline({ track, seconds, thr, current, onSeek, w = 600, h = 80 }: Props) {
   const W = w;
   const H = h;
   const bw = W / Math.max(seconds, 1);
-  const every = seconds > 30 ? 5 : 1;
+  const every = [1, 2, 5, 10, 15, 30].find((k) => k * bw >= 24) ?? 60; // labels at least 24 px apart
   return (
     <svg viewBox={`0 0 ${W + 92} ${H + 22}`} width={W + 92} height={H + 22} className="timeline" role="img" aria-label={`P(cheat) per detik, orang #${track.id}`}>
       {Array.from({ length: seconds }, (_, t) => {
         const e = at(track, t);
         const p = e?.p ?? 0;
-        const on = e ? (mode === "calm" ? e.calm : e.flag) : false;
+        const on = e?.calm ?? false;
         return (
           <g key={t} onClick={onSeek && (() => onSeek(t))} className={onSeek ? "clickable" : undefined}>
             <rect x={t * bw} y={0} width={bw} height={H} fill="transparent" />

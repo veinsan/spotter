@@ -5,7 +5,7 @@ description: Use before deploying api/ or web/, before sharing a demo link, and 
 
 # Release Check
 
-Run each step from the repository root, with `API_URL` set to the deployed API, and report pass or fail with the command output. Any failure blocks the release.
+Run each step from the repository root, with `API_URL` set to the deployed API (the tunnel address printed by `scripts/serve-gpu.ps1` on the GPU PC), and report pass or fail with the command output. Any failure blocks the release.
 
 1. **Data.** `git ls-files | grep -i -E "\.(mov|mp4|webm|avi|jpg|jpeg|png|npz|npy|safetensors|pt|onnx|csv)$"` lists only sample clips with known licenses, design assets, and `ml/results/` summaries. Nothing comes from `data/` or `models/`, and no file shows competition video or synthetic scenes built from it.
 2. **Secrets.** `git ls-files | grep -E "(^|/)\.env" | grep -v "\.env\.example$"` prints nothing. The access code exists only in the API host's environment.

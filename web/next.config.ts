@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const api = process.env.NEXT_PUBLIC_API_URL ? new URL(process.env.NEXT_PUBLIC_API_URL).origin : "";
+// The team's GPU PC opens a Cloudflare quick tunnel with a new address each run (scripts/serve-gpu.ps1), so uploads may go to any of them
+const tunnels = "https://*.trycloudflare.com";
 
 // shortcut: static pages cannot carry a nonce, so inline scripts are allowed; move to a nonce from middleware if the site ever shows user content
 const csp = [
@@ -10,7 +12,7 @@ const csp = [
   "img-src 'self' data: blob:",
   "media-src 'self' blob:",
   "font-src 'self'",
-  `connect-src 'self' ${api}`.trim(),
+  `connect-src 'self' ${tunnels} ${api}`.trim(),
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

@@ -126,6 +126,26 @@ def test_api_limits_wrong_codes(client):
     assert h["x-content-type-options"] == "nosniff" and h["cache-control"] == "no-store"
     assert client.get("/docs").status_code == 404
 
+
+def test_api_limits_and_preload_follow_env(tmp_path, monkeypatch):
+    monkeypatch.setenv("SPOTTER_ACCESS_CODE", "rahasia")
+    monkeypatch.setenv("SPOTTER_MAX_MB", "1")
+    monkeypatch.setenv("SPOTTER_MAX_SECONDS", "2")
+    monkeypatch.setenv("SPOTTER_PRELOAD", "option1")
+    from api.main import create_app
+
+    client = TestClient(create_app(loader=lambda name: FakeBackend(), available=lambda: {"option1": True, "yowo": False, "hybrid": False}))
+    for _ in range(100):  # the worker thread loads the backend right after start
+        health = client.get("/v1/health").json()
+        if health["loaded"]:
+            break
+        time.sleep(0.02)
+    assert health["loaded"] == ["option1"] and health["limits"] == {"max_mb": 1, "min_seconds": 1, "max_seconds": 2}
+    h = {"X-Access-Code": "rahasia"}
+    assert client.post("/v1/jobs", files={"file": ("big.mp4", b"0" * (1024 * 1024 + 1))}, headers=h).status_code == 413
+    with open(write_video(tmp_path / "v.avi", 100, 30), "rb") as f:  # 3.3 s, over the 2 s limit
+        assert client.post("/v1/jobs", files={"file": ("v.avi", f)}, headers=h).status_code == 422
+
 def test_available_backends_follow_files(tmp_path):
     env = {"SPOTTER_TEACHER_WEIGHTS": str(tmp_path / "t.safetensors"), "SPOTTER_YOWO_ONNX": str(tmp_path / "y.onnx")}
     assert pipeline.available_backends(env) == {"option1": False, "yowo": False, "hybrid": False}

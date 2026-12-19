@@ -19,7 +19,6 @@ colors:
   text-secondary: "#4A5478"
   text-muted: "#66708F"
   axis: "#5A6380"
-  review-bg: "#FFF1D6"
   review-text: "#8A5A00"
   on-primary: "#FFFFFF"
 typography:
@@ -112,35 +111,37 @@ components:
     borderColor: "{colors.border}"
     rounded: "{rounded.card}"
     padding: 24px
-  stat:
-    backgroundColor: "{colors.background}"
-    rounded: "{rounded.panel}"
-    padding: 12px 16px
-  review-badge:
-    backgroundColor: "{colors.review-bg}"
-    textColor: "{colors.review-text}"
-    typography: "{typography.micro}"
-    rounded: "{rounded.tag}"
-    padding: 2px 8px
+  check-row:
+    cropSize: 48px x 60px
+    cropBorder: 2px "{colors.flag}"
+    durationColor: "{colors.flag-ink}"
+    divider: "{colors.divider}"
   person-box-normal:
     strokeColor: "{colors.below-threshold}"
     strokeWidth: 2px
   person-box-flag:
     strokeColor: "{colors.flag}"
-    strokeWidth: 2px
+    strokeWidth: 3px
   person-box-label:
     strokeColor: "{colors.primary}"
     strokeWidth: 2px
   person-box-selected:
     strokeWidth: 4px
-  strip-cell-below:
+  history-track:
+    backgroundColor: "{colors.sunken}"
+    rounded: 4px
+    height: 20px
+  history-seen:
     backgroundColor: "{colors.below-threshold}"
-    opacity: 0.18 to 1.0 by P(cheat) / threshold
-    rounded: 3px
-  strip-cell-flag:
+    opacity: 0.65
+  history-flag:
     backgroundColor: "{colors.flag}"
+  history-now:
+    backgroundColor: "{colors.text}"
+    width: 2px
   current-second:
-    outlineColor: "{colors.accent}"
+    backgroundColor: "{colors.accent}"
+    opacity: 0.22
   timeline-bar-flag:
     backgroundColor: "{colors.flag}"
     rounded: "{rounded.bar}"
@@ -161,18 +162,18 @@ Judges watch it on a projector in a lit room and proctors would use it at a desk
 
 ## Colors
 
-- `{colors.primary}` for primary buttons, links, the logo brackets, focus rings, and the switch when on. `{colors.primary-hover}` for the primary button's hover.
-- `{colors.accent}` for the logo's dot and the current second (strip outline and timeline band). It never marks a status. `{colors.accent-ink}` where amber has to be text.
-- `{colors.flag}` for flagged person boxes, strip cells and timeline bars in a flagged second. `{colors.flag-ink}` for flagged numbers set as text and for the fill of flagged box tags, so their white text keeps 4.5:1 (white on `{colors.flag}` is only 3.7:1). Never on buttons, headings, or decoration.
-- `{colors.below-threshold}` for person boxes, tags (with `{colors.text}` on them), strip cells, and timeline bars under the threshold. Strip cells scale its opacity with P(cheat) divided by the threshold.
-- `{colors.background}` for the page and the topbar, `{colors.surface}` for panels and the alternate sections, `{colors.sunken}` for empty strip cells and the switch track, `{colors.border}` and `{colors.divider}` for hairlines.
+- `{colors.primary}` for primary buttons, links, the logo brackets, focus rings, and the open recording tab. `{colors.primary-hover}` for the primary button's hover.
+- `{colors.accent}` for the logo's dot, the current second's band in the timeline, and the selected person's row (at 16% opacity). It never marks a status. `{colors.accent-ink}` where amber has to be text.
+- `{colors.flag}` for flagged person boxes, the crop frames in the Perlu dicek list, and history segments and timeline bars in a flagged second. `{colors.flag-ink}` for flagged numbers set as text and for the fill of flagged box tags, so their white text keeps 4.5:1 (white on `{colors.flag}` is only 3.7:1). Never on buttons, headings, or decoration.
+- `{colors.below-threshold}` for person boxes, tags (with `{colors.text}` on them), history segments where a person is seen but not flagged (at 65%), and timeline bars under the threshold. One flat tint, never graded by score: a graded grid was hard to read.
+- `{colors.background}` for the page and the topbar, `{colors.surface}` for panels and the alternate sections, `{colors.sunken}` for the history track where a person is out of view, `{colors.border}` and `{colors.divider}` for hairlines.
 - `{colors.text}`, `{colors.text-secondary}`, `{colors.text-muted}` are the three text roles; `{colors.axis}` for chart ticks.
-- `{colors.review-bg}` and `{colors.review-text}` for the "Perlu dicek" badge; `{colors.review-text}` alone for the review note under results.
+- `{colors.review-text}` for the review note under results.
 - The 3D hall uses its own material colors from the same world: white desk tops, navy desk panels (`#1B2556`) and chairs (`#243066`), pale floor and tiers, muted shirt tones. Its boxes and tags use the person-box tokens.
 
 ## Typography
 
-Poppins only, weights 400, 500, and 600, loaded with `next/font/google`. `display` for the landing h1, `section-title` for landing section headings, `page-title` for the monitoring h1, `heading` for panel and stage titles, `lead` under the hero headline, `body` for running text, `label` for buttons and fields, `caption` for helper text and stat labels, `micro` for badges and box tags. Numbers use tabular figures. P(cheat) has two decimals and a decimal point. Sentence case everywhere.
+Poppins only, weights 400, 500, and 600, loaded with `next/font/google`. `display` for the landing h1, `section-title` for landing section headings, `page-title` for the monitoring h1, `heading` for panel and stage titles, `lead` under the hero headline, `body` for running text, `label` for buttons and fields, `caption` for helper text and the summary line, `micro` for box tags. Numbers use tabular figures. P(cheat) has two decimals and a decimal point. Sentence case everywhere.
 
 ## Layout
 
@@ -188,32 +189,49 @@ Landing, one section per screen at 1440 x 900:
 | video ruang ujian        |   tag on every person, #6 turns red after 2 s |
 | lead, [Buka monitoring]  |                                               |
 | [Lihat cara kerja]       |                                               |
-| fact line: AUC 0.954     |                                               |
 +--------------------------+-----------------------------------------------+
-| Satu baris untuk setiap orang      | frame with boxes | rows #1..#n      |
-| Dari rekaman kelas ke skor         | frame | 3 crops | person timeline   |
+| Kapan setiap orang ditandai        | frame with boxes | history rows     |
+| Dari rekaman kelas ke skor         | three equal 3:2 frames: pose, crops, |
+|                                    | timeline                             |
 | Yang belum bisa dijamin            | 4 numbers with handoff sources       |
 | Lihat 3 ruang ujian ...                                   [Buka]        |
 +--------------------------------------------------------------------------+
 ```
 
-Monitoring, app proportions: the video, the person rows, and the selected person's timeline on the left; the recordings, the current second's stats, and the people table in a 360 px column on the right. Under 1080 px everything stacks in reading order.
+Monitoring follows a proctor's order of questions: who to check now, then the room, then the history.
+
+```text
++--------------------------------------------------------------------------+
+| Monitoring ruang ujian, one line on how to read it        [Unggah video] |
+| (upload panel, when open)                                                |
+| [Ruang V2] [Ruang V3] [Ruang V4] [Video unggahan]                        |
++---------------------------------------------+----------------------------+
+| video with boxes, #id tags only             | Perlu dicek sekarang  n/m  |
+| name · detail; counts; review note          | crop  Orang #2  14 detik   |
+| Riwayat per orang: legend, one row each     |       behavior             |
+| Orang #2: per-second timeline, JSON         | ... rule line              |
++---------------------------------------------+----------------------------+
+```
+
+The right column is 380 px and sticky, so the list stays in view while the history scrolls; its list keeps the height of the recording's longest list, so nothing moves as people join or leave it. Under 1080 px the order is video, list, summary, history, timeline.
 
 ## Elevation & Depth
 
-Flat surfaces separated by hairlines. The only shadow is the switch knob's 1 px. The 3D hall has real light and soft shadows and fades into the page with a mask instead of ending at a hard edge.
+Flat surfaces separated by hairlines, with no shadows. The 3D hall has real light and soft shadows and fades into the page with a mask instead of ending at a hard edge.
 
 ## Shapes
 
-`{rounded.bar}` for timeline bars, 3 px for strip cells and box tags, `{rounded.tag}` for badges, `{rounded.control}` for buttons and inputs, `{rounded.panel}` for thumbnails and the video, `{rounded.card}` for panels and frames. Chips and the switch are pills.
+`{rounded.bar}` for timeline bars and history tracks, 3 px for box tags, `{rounded.tag}` for history rows, `{rounded.control}` for buttons, tabs, and inputs, `{rounded.panel}` for list rows, crops, and the video, `{rounded.card}` for panels and frames. Chips on the label page are pills.
 
 ## Components
 
-- Person boxes are drawn the same way in all three places: a 2 px stroke with a filled tag `#id score` above it. On video they are drawn on a canvas (`VideoOverlay`), in the hero they are DOM boxes placed by projecting each 3D person's bounds (`RoomScene`), and in the pipeline figure they are rendered into the image.
-- Person rows (`PersonStrips`): track number, one cell per second, max P(cheat). The current second has an amber outline; on monitoring a row is a button that selects the person.
-- The timeline (`TrackTimeline`): one bar per second, height P(cheat), dashed threshold line labeled "ambang 0.32" to its right, an amber band behind the current second; clicking a second seeks the video on monitoring.
-- Recording cards: 16:9 thumbnail, name, detail, and "n orang, m perlu dicek"; `aria-pressed` marks the open recording.
-- The clip stats (tracked people, flagged people in `{colors.flag-ink}`, duration) are plain figures over a hairline inside the recordings panel, never tiles: no box inside a panel. No sparklines or icons.
+- Person boxes on video (`VideoOverlay`): a 2 px light blue stroke, 3 px red once flagged, 4 px for the selected person, with a filled `#id` tag; no score, because numbers that change every second cannot be read while the video plays. Boxes follow the drawn picture inside the frame, so portrait and 4:3 uploads line up. In the hero (`RoomScene`) the tags keep `#id score`, since the illustration is about the score rising; the pipeline figure is rendered with scores too.
+- Perlu dicek list (`CheckList`): one row per person flagged at the current second, longest-flagged first so the order holds still, split by hairlines (never cards inside the panel). A row shows a 4:5 crop of the person from the frame on screen in a red frame, "Orang #id", the commonest cheat behavior of the flagged stretch (else "Skor curang tinggi"), and how long they have been flagged. A row selects the person. A rule line under the list explains when people join and leave it.
+- History rows (`PersonStrips`): one row per person over the whole recording, most flagged first: red where flagged, light blue where seen, empty where out of view, and the flagged total on the right. A legend sits above, seconds below, and a navy line marks the current second on monitoring. On monitoring a row is a button that selects the person.
+- The timeline (`TrackTimeline`): one bar per second, height P(cheat), red while flagged, dashed threshold line labeled "ambang 0.32" to its right, an amber band behind the current second, tick labels at least 24 px apart; clicking a second seeks the video on monitoring.
+- Recording tabs: one button per sample and one for the processed upload; `aria-pressed` marks the open one.
+- Summary under the video: name and detail, then "n orang terpantau, m pernah ditandai, s detik" as plain text.
+- Upload panel (`UploadPanel`): server status (no link, unreachable, or ready with its host), then file, access code, and model when more than one is installed; size and length are checked in the browser against the server's limits before the upload; while a job runs it shows the stage, a progress bar, and the time left from the pace of the finished seconds.
 - The review note "Sistem hanya menandai. Keputusan akhir tetap di tangan pengawas." sits under every result and in the footer.
 - Icons: the logo mark was generated with Figma AI (file "SPOTTER web elements") and redrawn in `web/components/Icons.tsx`; the arrow is a 1.5 px line. The three pipeline step icons from the same file were dropped on 2026-12-19: they repeated the stage headings and the real figures under them.
 
@@ -224,8 +242,9 @@ Content is visible on load; nothing enters or animates on scroll. The 3D hall lo
 ## Do's and Don'ts
 
 - **Do** declare every token in `web/app/globals.css` as a CSS variable with the same name, and change `docs/DESIGN.md` first.
-- **Do** show P(cheat) and the threshold wherever a flag appears, and say "Perlu dicek" or "Ditandai". **Don't** write "Curang" or "Pelaku" about a person.
+- **Do** explain the flag rule (threshold and seconds) next to every list of flagged people, keep P(cheat) in the person's timeline, and say "Perlu dicek" or "Ditandai". **Don't** write "Curang" or "Pelaku" about a person, and don't put numbers that change every second on the video.
 - **Don't** put a kicker or eyebrow above a heading, number sections, or line up same-size icon cards as a page structure.
 - **Don't** use colors outside the palette, gradients on surfaces, gradient text, glows, blur or glass, emoji, card shadows, dots that are not a live status, or effects that follow the cursor.
-- **Do** give every control outside running text a 44 px tap target (person rows grow to 44 px on touch screens).
+- **Do** give every control outside running text a 44 px tap target (history rows grow to 44 px on touch screens).
+- **Do** write UI text the way a proctor talks: plain verbs and nouns, no "X, bukan Y" contrasts or balanced slogans, no model jargon outside the pipeline section.
 - **Don't** caption pictures; the ExamCheat, YOLO26, and V-JEPA 2 credits live in one footer line.

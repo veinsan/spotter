@@ -70,9 +70,9 @@ The export runs on the GPU machine with the YOWOv3 training code (R-02). `decode
 
 ### Data Flow
 
-1. When `NEXT_PUBLIC_API_URL` is set, the judge picks a backend and a file in the upload panel of `/monitoring` and enters the access code once.
+1. The team runs `scripts/serve-gpu.ps1` on the GPU PC; it prints `https://spotter-koica.vercel.app/monitoring?server=<tunnel>` and the access code. A judge opens that link (the page keeps the server in localStorage and opens the upload panel), picks a file, and enters the code once. A build with `NEXT_PUBLIC_API_URL` uses that server when no link was opened.
 2. The browser posts the file to `POST /v1/jobs`; Vercel never handles the upload.
-3. The API checks type, size (300 MB), and duration (1 to 60 s), queues the job, and the worker runs `analyze`, updating the progress per second.
+3. The API checks type, size (`SPOTTER_MAX_MB`, default 300, 95 through the tunnel), and duration (1 to `SPOTTER_MAX_SECONDS`, default 60), queues the job, and the worker runs `analyze`, updating the progress per second.
 4. The browser polls `GET /v1/jobs/{job_id}` every second and draws the result over the local copy of the video.
 5. The API deletes the upload after the job and drops the result 1 hour after it finished.
 
@@ -80,8 +80,8 @@ The export runs on the GPU machine with the YOWOv3 training code (R-02). `decode
 
 | Method and path | Request | Response |
 | --- | --- | --- |
-| `GET /v1/health` | None | `available` (backends with weights installed), `loaded`, `queued` |
-| `POST /v1/jobs` | Multipart `file`, form field `backend` (`option1`, `yowo`, or `hybrid`), header `X-Access-Code` | `202` with `job_id`. `401` wrong code, `413` over 300 MB, `415` unsupported or unreadable file, `422` duration outside 1 to 60 s or unknown backend, `429` queue full or 10 wrong access codes from one client in 10 minutes, `503` weights missing or access code not configured |
+| `GET /v1/health` | None | `available` (backends with weights installed), `loaded` (including those preloaded by `SPOTTER_PRELOAD`), `queued`, `limits` (`max_mb`, `min_seconds`, `max_seconds`) |
+| `POST /v1/jobs` | Multipart `file`, form field `backend` (`option1`, `yowo`, or `hybrid`), header `X-Access-Code` | `202` with `job_id`. `401` wrong code, `413` over `SPOTTER_MAX_MB`, `415` unsupported or unreadable file, `422` duration outside 1 to `SPOTTER_MAX_SECONDS` or unknown backend, `429` queue full or 10 wrong access codes from one client in 10 minutes, `503` weights missing or access code not configured |
 | `GET /v1/jobs/{job_id}` | Header `X-Access-Code` | `status`, `backend`, `progress`, `result`, `error` (only "analysis failed"; the exception goes to the server log); `404` unknown or expired |
 | `GET /v1/stats` | Header `X-Access-Code` | Jobs, seconds, persons, failures, and mean milliseconds per video second since start |
 
@@ -106,8 +106,8 @@ A finished job returns this shape (values illustrative):
 
 ### Web App
 
-- `/` landing: what SPOTTER does, a three.js exam hall where one seated person is flagged by the calm display (`components/RoomScene.tsx`), the real per-person score rows of one sample (`components/PersonStrips.tsx`), the pipeline shown with real crops of that sample, the known limits, and a link to monitoring. The page reads `web/public/samples/index.json` and `pipeline.json` at build time; a comment at its top names the `handoff.md` section of every number.
-- `/monitoring`: the analyzed sample clips (ExamCheat-MultiV V2, V3, V4, analyzed beforehand with option 1, as SafeTrip ships prerecorded pipeline output), the video with boxes (`components/VideoOverlay.tsx`), one score row per person, the selected person's timeline (`components/TrackTimeline.tsx`), the people at the current second, the calm display switch, and a JSON download. The upload panel (`components/UploadPanel.tsx`) appears only when the build has `NEXT_PUBLIC_API_URL`. `/analisis` redirects here.
+- `/` landing: what SPOTTER does, a three.js exam hall where one seated person is flagged by the calm display (`components/RoomScene.tsx`), when each person of one sample was flagged (`components/PersonStrips.tsx`), the pipeline shown with real crops of that sample in three frames of one size, the known limits, and a link to monitoring. The page reads `web/public/samples/index.json` and `pipeline.json` at build time; a comment at its top names the `handoff.md` section of every number.
+- `/monitoring`, in a proctor's order: the people to check now (`components/CheckList.tsx`, from `checkList()` in `lib/api.ts`: flagged at the current second, longest-flagged first, a crop of each from the frame on screen), then the video with boxes (`components/VideoOverlay.tsx`) and a summary, then the history (`components/PersonStrips.tsx`) and the selected person's timeline (`components/TrackTimeline.tsx`) with a JSON download. Tabs switch between the analyzed samples (ExamCheat-MultiV V2, V3, V4, analyzed beforehand with option 1, as SafeTrip ships prerecorded pipeline output) and the processed upload. The upload panel (`components/UploadPanel.tsx`) takes its server from a `?server=` link or the build's `NEXT_PUBLIC_API_URL`. `/analisis` redirects here.
 - `/label`: the labeling tool of handoff idea 1 (`lib/labels.ts` writes the CSV), for the team; no public page links to it.
 - Samples are built from `data/examcheat/` by trimming with ffmpeg, `python -m ml run --backend option1`, and re-encoding to 1280 px, 30 fps H.264 (`docs/README.md`, Samples).
 
@@ -120,10 +120,11 @@ A finished job returns this shape (values illustrative):
 
 ### Hosting
 
-- `web/` on Vercel: https://spotter-koica.vercel.app (project `spotter`). Set `NEXT_PUBLIC_API_URL` to the API's HTTPS address in the Vercel project settings, then redeploy: the value is baked in at build time.
-- The API in Docker. Option 1 and hybrid need a CUDA host (`api/Dockerfile.gpu`, weights mounted at `/app/models`); YOWOv3 alone can run on the CPU image. A VM host needs TLS through a domain with Caddy or through Cloudflare Tunnel, because browsers block HTTP calls from an HTTPS page.
+- `web/` on Vercel: https://spotter-koica.vercel.app (project `spotter`). A host with a stable HTTPS address can be set once as `NEXT_PUBLIC_API_URL` in the Vercel project settings, then redeployed: the value is baked in at build time.
+- The API runs on the team's RTX 5060 Ti PC (decided on 2026-12-19, Q-02). `scripts/serve-gpu.ps1` creates `.venv` with PyTorch for CUDA 12.8 on the first run (or takes `-Python` for an existing env), starts uvicorn on localhost with `SPOTTER_PRELOAD=option1` and `SPOTTER_MAX_MB=95`, opens a Cloudflare quick tunnel, waits until health answers over the public address, and prints the judge link and the access code. A quick tunnel gets a new address on every run, so the web app takes the server from the link instead of the build, and accepts only `https://*.trycloudflare.com` or the build's address. Quick tunnels refuse bodies over 100 MB and come without an uptime promise.
+- The Docker images stay for a GPU VM later: option 1 and hybrid need a CUDA host (`api/Dockerfile.gpu`, weights mounted at `/app/models`); YOWOv3 alone can run on the CPU image. A VM host needs TLS through a domain with Caddy or through Cloudflare Tunnel, because browsers block HTTP calls from an HTTPS page.
 - `SPOTTER_CORS_ORIGINS` lists `https://spotter-koica.vercel.app`; `SPOTTER_ACCESS_CODE` stays in the host's environment (`.env.example` lists every variable). Behind a proxy, set uvicorn's `FORWARDED_ALLOW_IPS` to the proxy address so the wrong-code limit counts each client.
-- Security headers: the API sends `Cache-Control: no-store`, a `default-src 'none'` CSP, HSTS, `nosniff`, and `no-referrer`, and serves no `/docs`. The web app sends a CSP (scripts and connections only to itself and `NEXT_PUBLIC_API_URL`), HSTS, `nosniff`, `X-Frame-Options: DENY`, a referrer policy, and a permissions policy from `web/next.config.ts`, which also redirects `spotter-three-tau.vercel.app` to the current domain.
+- Security headers: the API sends `Cache-Control: no-store`, a `default-src 'none'` CSP, HSTS, `nosniff`, and `no-referrer`, and serves no `/docs`. The web app sends a CSP (scripts only from itself; connections to itself, Cloudflare quick tunnels, and `NEXT_PUBLIC_API_URL`), HSTS, `nosniff`, `X-Frame-Options: DENY`, a referrer policy, and a permissions policy from `web/next.config.ts`, which also redirects `spotter-three-tau.vercel.app` to the current domain.
 
 ## Rules From the Runs
 
@@ -156,11 +157,11 @@ From `handoff.md` section 6: real video has no per-person labels; synthetic scen
 | A-11 | Teacher parity with the handoff runs | A-07, Q-03 | `docs/skills/parity-check/SKILL.md` passes on the held-out real videos |
 | B-01 | Jobs API | A-07 | Tests: job flow, 401, 415, 422, 503, 404, 429 after 10 wrong codes, security headers; live check of health, CORS, and 401 |
 | B-02 | Docker images | B-01 | `docker build` succeeds for both images and `GET /v1/health` answers |
-| B-03 | API host | B-02, Q-02 | Health answers over HTTPS from the Vercel domain |
+| B-03 | API host on the team's GPU PC | B-01, Q-02 | `scripts/serve-gpu.ps1` prints a link whose upload finishes on the production site |
 | B-04 | CI | Q-05 | The workflow passes on the first push |
 | C-01 | Web scaffold and tokens | None | `npm run build` passes |
 | C-02 | Landing page | C-01 | Every number on `web/app/page.tsx` has a `handoff.md` source in its top comment |
-| C-03 | Monitoring page | C-01 | Builds and renders; the sample results play with boxes in a browser; upload works when an API is configured |
+| C-03 | Monitoring page | C-01 | Builds and renders; the people to check now come first; the samples play with boxes; an upload through the panel finishes and plays with its result |
 | C-04 | Label page | C-01 | Builds and renders; exported CSV loads with `spotter.labels.read` |
 | C-05 | Sample clips and cached results | A-06 | Two or three ExamCheat or team clips with attribution and their results in `web/public/samples/` |
 | C-06 | Vercel deploy | C-03, C-05 | Production URL plays the samples; `docs/skills/release-check/SKILL.md` passes; live upload once B-03 is done |

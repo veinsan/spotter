@@ -1,8 +1,9 @@
 """Jobs API: upload a classroom video, get per-person scores per second. Run: `uvicorn api.main:app`.
 
 Environment: SPOTTER_ACCESS_CODE (required for jobs), SPOTTER_CORS_ORIGINS (comma list), SPOTTER_TEACHER_WEIGHTS,
-SPOTTER_YOWO_ONNX, SPOTTER_POSE_WEIGHTS, SPOTTER_POSE_TILE, SPOTTER_POSE_IMGSZ, SPOTTER_DEVICE. Behind a proxy, set uvicorn's
-FORWARDED_ALLOW_IPS to the proxy address so the wrong-code limit counts each client, not the proxy.
+SPOTTER_YOWO_ONNX, SPOTTER_POSE_WEIGHTS, SPOTTER_POSE_TILE, SPOTTER_POSE_IMGSZ, SPOTTER_DEVICE, SPOTTER_MAX_MB and
+SPOTTER_MAX_SECONDS (upload limits, 300 and 60), SPOTTER_PRELOAD (comma list of backends to load at start). Behind a proxy,
+set uvicorn's FORWARDED_ALLOW_IPS to the proxy address so the wrong-code limit counts each client, not the proxy.
 """
 import json
 import os
@@ -20,8 +21,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from spotter import pipeline
 from spotter.video import probe
 
-MAX_BYTES = 300 * 1024 * 1024
-MAX_SECONDS, MIN_SECONDS = 60, 1
+MIN_SECONDS = 1
 QUEUE_SIZE = 3
 RESULT_TTL_S = 3600
 SUFFIXES = {".mp4", ".mov", ".webm", ".avi", ".mkv"}
@@ -57,6 +57,9 @@ def create_app(loader=pipeline.load_backend, available=pipeline.available_backen
     lock = threading.Lock()
     stats = {"jobs": 0, "seconds": 0, "persons": 0, "compute_s": 0.0, "failed": 0}
     fails: dict[str, list[float]] = {}
+    max_mb = int(os.environ.get("SPOTTER_MAX_MB", "300"))
+    max_seconds = int(os.environ.get("SPOTTER_MAX_SECONDS", "60"))
+    preload = [n.strip() for n in os.environ.get("SPOTTER_PRELOAD", "").split(",") if n.strip()]
 
     def check_code(request: Request, x_access_code: str | None = Header(default=None)) -> None:
         code = os.environ.get("SPOTTER_ACCESS_CODE")
@@ -75,6 +78,12 @@ def create_app(loader=pipeline.load_backend, available=pipeline.available_backen
                 raise HTTPException(401, "wrong access code")
 
     def worker() -> None:
+        for name in preload:  # load before the first job, so a judge does not wait for the model download
+            try:
+                backends[name] = loader(name)
+                log(event="preloaded", backend=name)
+            except Exception as e:  # the first job of this backend fails the same way, with the reason in its log line
+                log(event="preload_failed", backend=name, error=type(e).__name__, detail=str(e)[:200])
         while True:
             job_id, path, name = work.get()
             job = jobs[job_id]
@@ -110,7 +119,8 @@ def create_app(loader=pipeline.load_backend, available=pipeline.available_backen
 
     @app.get("/v1/health")
     def health():
-        return {"status": "ok", "available": available(), "loaded": sorted(backends), "queued": work.qsize()}
+        return {"status": "ok", "available": available(), "loaded": sorted(backends), "queued": work.qsize(),
+                "limits": {"max_mb": max_mb, "min_seconds": MIN_SECONDS, "max_seconds": max_seconds}}
 
     @app.post("/v1/jobs", status_code=202, dependencies=[Depends(check_code)])
     def create_job(file: UploadFile = File(...), backend: str = Form("option1")):
@@ -129,19 +139,19 @@ def create_app(loader=pipeline.load_backend, available=pipeline.available_backen
         with os.fdopen(fd, "wb") as out:
             while chunk := file.file.read(1 << 20):
                 size += len(chunk)
-                if size > MAX_BYTES:
+                if size > max_mb * 1024 * 1024:
                     out.close()
                     Path(tmp).unlink(missing_ok=True)
-                    raise HTTPException(413, "file is larger than 300 MB")
+                    raise HTTPException(413, f"file is larger than {max_mb} MB")
                 out.write(chunk)
         try:
             info = probe(tmp)
         except ValueError:
             Path(tmp).unlink(missing_ok=True)
             raise HTTPException(415, "the file is not a readable video")
-        if not MIN_SECONDS <= info["duration_s"] <= MAX_SECONDS:
+        if not MIN_SECONDS <= info["duration_s"] <= max_seconds:
             Path(tmp).unlink(missing_ok=True)
-            raise HTTPException(422, f"video must last {MIN_SECONDS} to {MAX_SECONDS} seconds")
+            raise HTTPException(422, f"video must last {MIN_SECONDS} to {max_seconds} seconds")
         job_id = uuid.uuid4().hex
         jobs[job_id] = {"status": "queued", "backend": backend, "progress": {"done": 0, "total": int(info["duration_s"])},
                         "result": None, "error": None, "created": time.time()}

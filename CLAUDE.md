@@ -8,7 +8,7 @@ Read `docs/PRD.md` for scope, `docs/ARCHITECTURE.md` for the design and task IDs
 
 ## Current State
 
-The demo stack is written and tested on CPU: 27 Python tests and 1 web test pass, and the web app is live at https://spotter-koica.vercel.app: a landing page with a three.js exam hall and a monitoring page that plays three ExamCheat-MultiV rooms analyzed beforehand with option 1 and the real teacher (`web/public/samples/`, steps in `docs/README.md`). `models/` holds the real teacher and YOLO26m-pose, so option 1 runs; YOWOv3 and the handoff outputs for the parity check are still missing (Q-03 in `docs/TODO.md`). The API is not hosted, because the Azure subscription is disabled (Q-02).
+The demo stack is written and tested on CPU: 28 Python tests and 3 web tests pass, and the web app is live at https://spotter-koica.vercel.app: a landing page with a three.js exam hall and a monitoring page that lists whom to check now and plays three ExamCheat-MultiV rooms analyzed beforehand with option 1 and the real teacher (`web/public/samples/`, steps in `docs/README.md`). Uploads run on the team's RTX 5060 Ti PC while it runs `scripts/serve-gpu.ps1`, which opens a Cloudflare quick tunnel and prints a `?server=` link (Q-02, B-03); the Azure subscription stays disabled. `models/` holds the real teacher and YOLO26m-pose, so option 1 runs; YOWOv3 and the handoff outputs for the parity check are still missing (Q-03 in `docs/TODO.md`).
 
 ## Tech Stack
 
@@ -23,11 +23,11 @@ The demo stack is written and tested on CPU: 27 Python tests and 1 web test pass
 | FastAPI, Uvicorn | Jobs API in `api/` |
 | Docker | `api/Dockerfile` (CPU), `api/Dockerfile.gpu` (CUDA) |
 | Next.js 16.5, React 19, TypeScript 7 | `web/`, package manager npm |
-| Vercel, Azure | Web hosting, API hosting (GPU host pending, Q-02) |
+| Vercel, Cloudflare quick tunnel | Web hosting; the API on the team's GPU PC through `scripts/serve-gpu.ps1` |
 
 ## Design System
 
-`docs/DESIGN.md` holds the tokens, taken from the deck's SPOTTER dashboard mockup: navy `#293782`, amber `#FCA80A`, red `#E4572E` for flagged people and seconds, light blue `#9DB4E8` below the threshold, and Poppins. `web/app/globals.css` declares each token as a CSS variable (`--color-*`, `--rounded-*`, `--space-*`) and holds the shared classes (`.wrap`, `.btn`, `.panel`, `.stat`, `.strip`, `.timeline`, `.scene-box`). Poppins weights 400 to 600 only; red marks flagged people and nothing else. Change `docs/DESIGN.md` first, then `globals.css`, then the components.
+`docs/DESIGN.md` holds the tokens, taken from the deck's SPOTTER dashboard mockup: navy `#293782`, amber `#FCA80A`, red `#E4572E` for flagged people and seconds, light blue `#9DB4E8` below the threshold, and Poppins. `web/app/globals.css` declares each token as a CSS variable (`--color-*`, `--rounded-*`, `--space-*`) and holds the shared classes (`.wrap`, `.btn`, `.panel`, `.checks`, `.strips`, `.timeline`, `.scene-box`). Poppins weights 400 to 600 only; red marks flagged people and nothing else. Change `docs/DESIGN.md` first, then `globals.css`, then the components.
 
 ## Project Structure
 
@@ -50,9 +50,10 @@ ml/
 tests/                        # pytest, synthetic video and a random miniature teacher
 web/
   app/                        # Routes: / (landing), /monitoring, /label (team only); globals.css
-  components/                 # RoomScene (three.js hero), VideoOverlay, PersonStrips, TrackTimeline, UploadPanel, Nav, Icons
+  components/                 # RoomScene (three.js hero), VideoOverlay, CheckList, PersonStrips, TrackTimeline, UploadPanel, Nav, Icons
   lib/                        # api.ts (result types, API client), labels.ts (label CSV), samples.ts
   public/samples/             # ExamCheat sample clips, their option 1 results, index.json, pipeline figures
+scripts/serve-gpu.ps1         # Team GPU PC: API on localhost, Cloudflare quick tunnel, judge link
 docs/                         # PRD, ARCHITECTURE, DESIGN, TODO, WORKFLOW, README, skills/
 models/                       # Weights, untracked
 data/                         # Datasets, untracked
@@ -77,7 +78,8 @@ data/                         # Datasets, untracked
 - [x] Landing page with a 3D hall, monitoring page with analyzed ExamCheat samples, and the team's label page
 - [x] `ml` commands for runs, room tests, evaluation, kappa, and calibration
 - [ ] Real weights and parity with the handoff runs (A-11)
-- [ ] Docker images built, API hosted, web deployed (B-02, B-03, C-06)
+- [x] Docker images built and web deployed (B-02, C-06); upload from monitoring with the server from a `?server=` link
+- [ ] API served from the team's GPU PC (B-03: `scripts/serve-gpu.ps1` ready, first run on the PC pending)
 - [ ] Per-person labels and ground-truth evaluation (D-04 to D-06)
 - [ ] Research code and YOWOv3 export (R-01 to R-03)
 
@@ -96,8 +98,8 @@ data/                         # Datasets, untracked
 
 ## Testing and Build
 
-- `python -m pytest` from the repository root: 27 tests on synthetic video, the miniature teacher, and fake detectors. Success: all pass, no network needed.
-- `npm test` in `web/`: the label CSV writer (`node --test`, Node 22.18 or newer strips the types).
+- `python -m pytest` from the repository root: 28 tests on synthetic video, the miniature teacher, and fake detectors. Success: all pass, no network needed.
+- `npm test` in `web/`: the label CSV writer, the server-link check, and the order of the Perlu dicek list (`node --test`, Node 22.18 or newer strips the types).
 - `npm run build` in `web/`. Success: the build finishes with zero TypeScript errors.
 - `docs/skills/parity-check/SKILL.md` once real weights are in `models/`.
 - `docker build -f api/Dockerfile .` and `docker build -f api/Dockerfile.gpu .` from the repository root, then `GET /v1/health`.

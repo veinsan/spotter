@@ -8,10 +8,10 @@ A proctor watches 6 to 17 examinees in one camera view and cannot check each of 
 
 ## Key Features
 
-- A landing page with a 3D exam hall that shows the calm display on 12 seated people, the real per-person scores of an ExamCheat clip, the pipeline with real crops, and the known limits.
-- A monitoring page that plays three ExamCheat-MultiV rooms (V2, V3, V4) analyzed beforehand with option 1, with a box, track number, score, and likely behavior for every person and second, one score row per person, and a timeline for the selected person.
+- A landing page with a 3D exam hall that shows the calm display on 12 seated people, when each person of an ExamCheat clip was flagged, the pipeline with real crops, and the known limits.
+- A monitoring page built for a proctor: first the people to check now, longest-flagged first, each with a crop from the frame on screen; then the video with a box and number on every person; then each person's history and per-second scores. It plays three ExamCheat-MultiV rooms (V2, V3, V4) analyzed beforehand with option 1.
 - The calm display: a person turns flagged after 2 seconds above the threshold and back after 3 seconds below.
-- Upload of a new video (up to 60 seconds) when the site is built with `NEXT_PUBLIC_API_URL` and a GPU API is running; option 1, YOWOv3, or the hybrid.
+- Upload of a new video (1 to 60 seconds, up to 95 MB through the tunnel) while the team's GPU PC runs `scripts/serve-gpu.ps1`; judges open the link it prints and enter the access code.
 - Label real classroom video per track and second on `/label`, then compute kappa, per-person metrics, and a calibrated threshold with `python -m ml`.
 
 The real teacher (`models/teacher.safetensors`) runs option 1 on this laptop's CPU; the YOWOv3 weights are not here yet.
@@ -56,6 +56,16 @@ npm run dev
 ```
 
 The app runs at http://localhost:3000 and calls the API at `NEXT_PUBLIC_API_URL` (default http://localhost:8000).
+
+## Analysis Server on the GPU PC
+
+Uploads run on the team's RTX 5060 Ti PC (Windows, NVIDIA driver 570 or newer, Python 3.11 or newer):
+
+1. Get the code: `git clone https://github.com/veinsan/spotter` (or `git pull` in an existing copy), then `cd spotter`.
+2. Put the teacher in `models\teacher.safetensors` (KOICA fold 0, `hd0_s42_f0.safetensors`). `models\yolo26m-pose.pt` is optional; Ultralytics downloads it otherwise.
+3. Install cloudflared once: `winget install --id Cloudflare.cloudflared`, then open a new PowerShell.
+4. Start: `powershell -ExecutionPolicy Bypass -File scripts\serve-gpu.ps1`. The first run creates `.venv` with PyTorch for CUDA 12.8 (several GB) and downloads V-JEPA 2 (about 1.3 GB). Add `-Python <path>` to use an env that already has the packages, and `-Code <text>` to choose the access code.
+5. When it prints "Server analisis siap", share the link and the access code with the judges and keep the window open. Ctrl+C stops the server, and the link dies with it; the next run prints a new link.
 
 Batch jobs: `python -m ml --help` lists `run`, `summary`, `compare`, `eval`, `kappa`, and `calibrate`.
 
