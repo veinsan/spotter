@@ -101,7 +101,7 @@ export default function Monitoring() {
           <h1>Monitoring ruang ujian</h1>
           <p>
             {active && result
-              ? `SPOTTER memantau ${result.tracks.length} orang di ${active.name}. Kalau gerakan seseorang mirip orang menyontek selama ${result.hysteresis.on_s} detik berturut-turut, nomornya masuk daftar Perlu dicek. Cek orang paling atas di daftar itu lebih dulu.`
+              ? `SPOTTER memantau ${result.tracks.length} orang di ${active.id.startsWith("upload") ? "video yang diupload" : active.name}. Kalau gerakan seseorang mirip orang menyontek selama ${result.hysteresis.on_s} detik berturut-turut, nomornya masuk daftar Perlu dicek. Cek orang paling atas di daftar itu lebih dulu.`
               : "SPOTTER menunjukkan orang mana di video yang perlu dicek pengawas lebih dulu."}
           </p>
         </div>

@@ -79,7 +79,7 @@ data/                         # Datasets, untracked
 - [x] `ml` commands for runs, room tests, evaluation, kappa, and calibration
 - [ ] Real weights and parity with the handoff runs (A-11)
 - [x] Docker images built and web deployed (B-02, C-06); upload from monitoring with the server from a `?server=` link
-- [ ] API served from the team's GPU PC (B-03: `scripts/serve-gpu.ps1` ready, first run on the PC pending)
+- [x] API served from the team's GPU PC through `scripts/serve-gpu.ps1` (B-03, first run checked on 2026-12-20)
 - [ ] Per-person labels and ground-truth evaluation (D-04 to D-06)
 - [ ] Research code and YOWOv3 export (R-01 to R-03)
 
